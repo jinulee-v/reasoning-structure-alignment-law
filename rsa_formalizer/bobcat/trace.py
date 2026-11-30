@@ -330,9 +330,9 @@ def slice_execution_tree(
 ) -> list[dict[str, Any]]:
     # Least runtime-definition dependency closure of the entry output record.
     definitions: dict[int, dict[str, Any]] = {}
-    targets: list[int] = []
+    targets: list[tuple[int, int]] = []
 
-    def index(nodes: list[dict[str, Any]]) -> None:
+    def index(nodes: list[dict[str, Any]], depth: int = 0) -> None:
         for node in nodes:
             if node.get("occurrences", 1) != 1:
                 raise ValueError("merged runtime occurrences; use unmerged execution")
@@ -358,10 +358,13 @@ def slice_execution_tree(
                 if (output and node.get("name") == f"{entry_scope}.{output}") or (
                     not output and is_entry_output
                 ):
-                    targets.append(identifier)
-            index(node.get("children", []))
+                    targets.append((identifier, depth))
+            index(node.get("children", []), depth + 1)
 
     index(tree)
+    if output and targets:
+        entry_depth = min(depth for _, depth in targets)
+        targets = [(identifier, depth) for identifier, depth in targets if depth == entry_depth]
     if not targets or (output and len(targets) != 1):
         expected = (
             f"one entry output {entry_scope}.{output}"
@@ -369,8 +372,8 @@ def slice_execution_tree(
             else (f"one or more output fields of entry scope {entry_scope}")
         )
         raise ValueError(f"expected {expected}, found {len(targets)} occurrences")
-    live = set(targets)
-    pending = list(targets)
+    live = {identifier for identifier, _ in targets}
+    pending = list(live)
     while pending:
         identifier = pending.pop()
         for read in definitions[identifier]["reads"]:

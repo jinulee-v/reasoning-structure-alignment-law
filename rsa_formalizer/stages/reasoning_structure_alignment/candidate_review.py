@@ -10,7 +10,7 @@ from rsa_formalizer.bobcat import comparison, compiled_json
 from rsa_formalizer.bobcat.replay import replay_compiled
 from rsa_formalizer.stages import utils as exp
 from rsa_formalizer.stages.validation import submissions
-from . import provision_testing, case_diagnoses
+from . import provision_testing, case_diagnoses, regression_reviews
 
 
 def _mismatches(case: dict) -> dict[str, dict]:
@@ -32,7 +32,8 @@ def _first_mismatch(case: dict) -> dict | None:
 
 def _publish_evidence(base: Path, stage: Path, retained: list[dict],
                       natural: list[dict], symbolic, candidate: dict,
-                      baseline: dict, candidate_hash: str) -> dict:
+                      baseline: dict, candidate_hash: str,
+                      priority_ids: set[str]) -> dict:
     """Publish every replayed case through the agent's existing read-only mount."""
     destination = base / "feedback" / "replays" / stage.name
     destination.mkdir(parents=True, exist_ok=True)
@@ -41,7 +42,8 @@ def _publish_evidence(base: Path, stage: Path, retained: list[dict],
     compared = {item["id"]: item for item in candidate["cases"]}
     rows = []
     remaining = []
-    for trace in symbolic:
+    traces = sorted(symbolic, key=lambda trace: trace["id"] not in priority_ids)
+    for trace in traces:
         identifier = trace["id"]
         # Generated IDs are also filenames in ReplayRecords, but validate the
         # boundary before publishing anything into the feedback tree.
@@ -67,6 +69,7 @@ def _publish_evidence(base: Path, stage: Path, retained: list[dict],
             "answer_misaligned": current.get("final_answer_aligned") is False,
             "structure_misaligned": bool(graph.get("value_mismatches")),
             "report_reasons": reasons,
+            "priority_review": identifier in priority_ids,
             "earliest_comparable_mismatches": graph.get("earliest_comparable_mismatches", []),
             "computation_graph_selection": test.get("computation_graph_selection"),
         }
@@ -90,7 +93,9 @@ def _publish_evidence(base: Path, stage: Path, retained: list[dict],
                      "report": f"{identifier}/report.json",
                      "report_reasons": reasons})
     index = {"candidate_snapshot_sha256": candidate_hash,
-             "reports": rows, "remaining_case_ids": remaining,
+            "reports": rows, "remaining_case_ids": remaining,
+            "priority_review_case_ids": [row["case_id"] for row in rows
+                                         if row["case_id"] in priority_ids],
              "note": "All frozen replay cases, including cases outside the original feedback index."}
     exp.atomic_json(destination / "index.json", index)
     return {"evidence_index": f"/rsa/feedback/replays/{stage.name}/index.json",
@@ -121,7 +126,8 @@ def review(run: Path, config: dict, *, agent_home: Path | None = None) -> dict:
         errors_path = prior_stage / "tests_bobcat_symbolic_results" / "build_errors.json"
         if (errors_path.is_file() and not exp.load_json(errors_path)
                 and exp.tree_hash(prior_stage / "snapshot") == candidate_hash
-                and (base / "feedback/replays" / prior_stage.name / "index.json").is_file()):
+                and (base / "feedback/replays" / prior_stage.name / "index.json").is_file()
+                and "priority_review_case_ids" in exp.load_json(previous)):
             shutil.rmtree(stage)
             report = exp.load_json(previous)
             case_diagnoses.publish_replay(base / "feedback", prior_stage, report)
@@ -141,6 +147,13 @@ def review(run: Path, config: dict, *, agent_home: Path | None = None) -> dict:
     exp.atomic_json(stage / "comparison.json", candidate)
 
     before = exp.load_json(base / "before.json")
+    priority_review = [
+        {**row,
+         "evidence_report": f"/rsa/feedback/replays/{stage.name}/{row['case_id']}/report.json",
+         "llm_reasoning": f"/rsa/feedback/replays/{stage.name}/{row['case_id']}/llm_reasoning.txt"}
+        for row in regression_reviews.new_disagreements(before, candidate)
+    ]
+    priority_ids = {row["case_id"] for row in priority_review}
     baseline = {item["id"]: item for item in before["cases"]}
     changes = []
     computation_changes = []
@@ -179,6 +192,8 @@ def review(run: Path, config: dict, *, agent_home: Path | None = None) -> dict:
                 "resolved_quantities": resolved,
             })
     report = {
+        "priority_review": priority_review,
+        "priority_review_case_ids": [row["case_id"] for row in priority_review],
         "reviewed_cases": len(cases),
         "before_final_answers_aligned": before["final_answers_aligned"],
         "candidate_final_answers_aligned": candidate["final_answers_aligned"],
@@ -192,7 +207,8 @@ def review(run: Path, config: dict, *, agent_home: Path | None = None) -> dict:
         "note": "LLM answers and computation graphs are evidence, not ground truth; inspect changed cases.",
     }
     report.update(_publish_evidence(
-        base, stage, retained, natural, symbolic, candidate, baseline, candidate_hash))
+        base, stage, retained, natural, symbolic, candidate, baseline, candidate_hash,
+        priority_ids))
     exp.atomic_json(stage / "review.json", report)
     case_diagnoses.publish_replay(base / "feedback", stage, report)
     return report

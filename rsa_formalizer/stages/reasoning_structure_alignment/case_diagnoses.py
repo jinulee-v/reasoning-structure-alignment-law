@@ -27,6 +27,7 @@ def publish_replay(feedback: Path, stage: Path, report: dict) -> None:
         'attempt': stage.name,
         'candidate_snapshot_sha256': exp.tree_hash(stage / 'snapshot'),
         'remaining_case_ids': report['remaining_case_ids'],
+        'priority_review_case_ids': report.get('priority_review_case_ids', []),
         'evidence_index': report['evidence_index'],
         'recorded_at': exp.utc_now(),
     })
@@ -55,12 +56,18 @@ def latest_replay(feedback: Path, workspace: Path | None = None) -> dict:
                 'status': 'complete', 'attempt': stage.name,
                 'candidate_snapshot_sha256': exp.tree_hash(stage / 'snapshot'),
                 'remaining_case_ids': remaining,
+                'priority_review_case_ids': report.get('priority_review_case_ids', []),
                 'evidence_index': report.get('evidence_index'),
             }
         ids = latest.get('remaining_case_ids')
+        priority = latest.get('priority_review_case_ids', [])
         if (latest.get('status') != 'complete' or not isinstance(ids, list)
                 or any(not isinstance(identifier, str) for identifier in ids)
-                or len(set(ids)) != len(ids)):
+                or len(set(ids)) != len(ids)
+                or not isinstance(priority, list)
+                or any(not isinstance(identifier, str) for identifier in priority)
+                or len(set(priority)) != len(priority)
+                or not set(priority).issubset(ids)):
             raise ValueError('latest replay is incomplete or has an invalid remaining-case list')
         workspace = workspace if workspace is not None else feedback.parent.parent / 'workspace'
         if exp.tree_hash(workspace) != latest.get('candidate_snapshot_sha256'):

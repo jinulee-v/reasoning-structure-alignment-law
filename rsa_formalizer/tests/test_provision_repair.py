@@ -82,11 +82,19 @@ class CandidateReviewTest(unittest.TestCase):
                 report = provision_candidate_review.review(run, {})
                 self.assertEqual(report['evidence_cases'], 4)
                 self.assertEqual(set(report['remaining_case_ids']), {'old', 'new-final', 'new-intermediate'})
+                self.assertEqual(report['priority_review_case_ids'], ['new-final', 'new-intermediate'])
+                self.assertEqual(report['priority_review'][0]['before_catala_answer'], 1)
+                self.assertEqual(report['priority_review'][0]['candidate_catala_answer'], 2)
+                self.assertEqual(report['priority_review'][1]['new_intermediate_quantities'], ['Upstream.value'])
                 self.assertEqual(report['evidence_index'], '/rsa/feedback/replays/attempt-1/index.json')
                 # Same-snapshot cache must preserve the public evidence pointer.
                 self.assertEqual(provision_candidate_review.review(run, {}), report)
                 self.assertEqual(replay_mock.call_count, 1)
             evidence = base / 'feedback/replays/attempt-1'
+            index = exp.load_json(evidence / 'index.json')
+            self.assertEqual(index['priority_review_case_ids'], ['new-final', 'new-intermediate'])
+            self.assertEqual([row['case_id'] for row in index['reports'][:2]],
+                             ['new-final', 'new-intermediate'])
             for identifier in ['old', 'new-final', 'new-intermediate', 'aligned']:
                 folder = evidence / identifier
                 data = exp.load_json(folder / 'report.json')

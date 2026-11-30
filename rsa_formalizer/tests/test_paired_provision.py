@@ -20,6 +20,33 @@ from rsa_formalizer.stages.reasoning_structure_alignment import experiment
 
 
 class PairedProvisionTest(unittest.TestCase):
+    def test_fork_localizes_stale_agent_paths_and_resolves_binary_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "data/raw/sara").mkdir(parents=True)
+            (root / ".toolchain").mkdir()
+            (root / ".toolchain/rsa.sif").write_bytes(b"image")
+            binary = root / "codex-real"
+            binary.write_bytes(b"binary")
+            link = root / "codex"
+            link.symlink_to(binary)
+            config = {
+                "dataset": {"name": "sara", "source": "/missing/data/raw/sara"},
+                "runtime": {"binary": "/missing/apptainer", "host_toolchain": "/missing/toolchain"},
+                "agent": {"image": "/missing/rsa.sif", "host_binary": "/missing/codex",
+                          "command": ["codex", "exec"]},
+            }
+            with mock.patch.object(experiment.exp, "ROOT", root), \
+                 mock.patch.object(experiment.shutil, "which", side_effect=lambda name: {
+                     "apptainer": "/usr/bin/apptainer", "codex": str(link)
+                 }.get(name)):
+                experiment._localize_fork_config(config)
+            self.assertEqual(config["runtime"]["binary"], "/usr/bin/apptainer")
+            self.assertEqual(config["runtime"]["host_toolchain"], str(root / ".toolchain"))
+            self.assertEqual(config["agent"]["host_binary"], str(binary))
+            self.assertEqual(config["agent"]["image"], str(root / ".toolchain/rsa.sif"))
+            self.assertEqual(config["dataset"]["source"], str(root / "data/raw/sara"))
+
     def test_baseline_repair_keeps_case_without_target_graph(self):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)

@@ -51,13 +51,19 @@ def commit_agent_result_if_complete(run_directory: Path, state: dict[str, Any]) 
     config = load_json(run_directory / "config.json")
     if (config.get("repair", {}).get("mode") in {"reasoning_structure_alignment", "baseline_final_answer_only"}
             and config.get("repair", {}).get("require_case_diagnoses", True)):
-        from .reasoning_structure_alignment import case_diagnoses
+        from .reasoning_structure_alignment import case_diagnoses, regression_reviews
+        feedback = run_directory / (state.get("provision_feedback") or "provision_repair/feedback")
         case_diagnoses.validate(
             agent_directory / case_diagnoses.FILENAME,
-            run_directory / (state.get("provision_feedback") or "provision_repair/feedback"),
+            feedback,
             remaining_only=True,
             workspace=run_directory / "workspace",
         )
+        replay = case_diagnoses.latest_replay(feedback, run_directory / "workspace")
+        priority_ids = replay.get("priority_review_case_ids", [])
+        if priority_ids:
+            regression_reviews.validate(agent_directory / regression_reviews.FILENAME,
+                                        priority_ids, replay["candidate_snapshot_sha256"])
     # Revalidate on every resume; a manually changed workspace invalidates the checkpoint.
     integrity = validate_workspace(run_directory / "input", run_directory / "workspace")
     if not integrity_manifest_matches(summary.get("integrity"), integrity):
@@ -168,6 +174,7 @@ def archive_interrupted_session(agent_directory: Path) -> None:
         "codex_token_usage.json",
         "case_diagnoses.json",
         "case_diagnoses_replay.json",
+        "regression_reviews.json",
     )
     existing = [agent_directory / name for name in names if (agent_directory / name).exists()]
     if not existing:
@@ -272,7 +279,7 @@ def run_agent_stage(
 
         def save_case_diagnoses() -> None:
             if require_case_diagnoses:
-                from .reasoning_structure_alignment import case_diagnoses
+                from .reasoning_structure_alignment import case_diagnoses, regression_reviews
                 rows = case_diagnoses.validate(
                     submission_check_directory / case_diagnoses.FILENAME, feedback,
                     remaining_only=remaining_diagnoses_only,
@@ -281,6 +288,14 @@ def run_agent_stage(
                 atomic_json(agent_directory / case_diagnoses.FILENAME, rows)
                 if remaining_diagnoses_only:
                     replay = case_diagnoses.latest_replay(feedback, run_directory / "workspace")
+                    priority_ids = replay.get("priority_review_case_ids", [])
+                    if priority_ids:
+                        reviews = regression_reviews.validate(
+                            submission_check_directory / regression_reviews.FILENAME,
+                            priority_ids,
+                            replay["candidate_snapshot_sha256"],
+                        )
+                        atomic_json(agent_directory / regression_reviews.FILENAME, reviews)
                     atomic_json(agent_directory / "case_diagnoses_replay.json", {
                         **replay,
                         "report_sha256": sha256_file(agent_directory / case_diagnoses.FILENAME),

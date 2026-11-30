@@ -124,6 +124,22 @@ the original feedback index does not mean the input evidence is unavailable.
 Use remaining_case_ids as the EXACT list for the final remaining-case JSON.
 Replay again after any later source edit before finalizing that list.
 
+Inspect priority_review in every replay response first. It lists cases that
+newly disagree with the frozen LLM final answer or a mapped intermediate value,
+with old and new Catala answers and paths to full inputs and reasoning. These
+are review priorities, not proof that the edit is wrong: independently check
+the structured input, statute, and quoted reasoning before deciding to keep or
+revise the change. If the final replay has priority_review_case_ids, save
+/rsa/submission-check/regression_reviews.json as
+{"candidate_snapshot_sha256": "<latest replay hash>", "reviews": [
+  {"case_id": "<ID>", "explanation": "<single-line explanation>"}
+]}. Include exactly one review for each priority ID.
+Explain what changed, why the current Catala result should be kept or corrected,
+and the relevant LLM reasoning step. A new disagreement with an erroneous LLM
+answer may be a correct repair. The submission check verifies coverage and
+format, not the legal correctness of your explanation. No file is needed when
+the final priority_review_case_ids list is empty.
+
 A replay may produce no partial output while the validator works. A silent or sleeping client waiting on the validator socket is
 not evidence of a stall. Allow the existing call to finish; use the tool's wait
 or poll mechanism for a running call. Do not terminate, restart, or submit a

@@ -23,7 +23,9 @@ def _write_shell(run: Path) -> None:
     module = "main_initial" if config.get("repair", {}).get("mode", "initial_validation") in {"initial_validation", "provision_shared"} else "main_repair"
     command = ("#!/usr/bin/env bash\nset -euo pipefail\n"
                f"cd {shlex.quote(str(exp.ROOT))}\n"
-               f"exec .venv/bin/python -m rsa_formalizer.{module} resume {shlex.quote(str(run))}\n")
+               "python=.venv/bin/python\n"
+               "if [[ ! -x $python ]]; then python=python3; fi\n"
+               f"exec $python -m rsa_formalizer.{module} resume {shlex.quote(str(run))}\n")
     script = run / "run.sh"
     script.write_text(command, encoding="utf-8")
     os.chmod(script, 0o755)
@@ -33,6 +35,48 @@ def _run_path(name: str) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
         raise exp.RunnerError("invalid run ID")
     return exp.RUNS / name
+
+
+def _localize_fork_config(config: dict) -> None:
+    """Resolve host executables and paths inherited from a moved checkpoint."""
+    dataset = config.get("dataset", {})
+    source = dataset.get("source")
+    if source and not Path(source).exists():
+        local = exp.ROOT / "data/raw" / dataset["name"]
+        if not local.exists():
+            raise exp.RunnerError(f"dataset source does not exist: {source}")
+        dataset["source"] = str(local)
+
+    runtime = config.get("runtime", {})
+    executable = runtime.get("binary")
+    if executable and not (Path(executable).is_file() or shutil.which(executable)):
+        replacement = shutil.which(Path(executable).name)
+        if not replacement:
+            raise exp.RunnerError(f"Apptainer executable not found: {executable}")
+        runtime["binary"] = replacement
+    toolchain = runtime.get("host_toolchain")
+    if toolchain and not Path(toolchain).is_dir():
+        local = exp.ROOT / ".toolchain"
+        if not local.is_dir():
+            raise exp.RunnerError(f"host toolchain does not exist: {toolchain}")
+        runtime["host_toolchain"] = str(local)
+
+    agent = config.get("agent", {})
+    image = agent.get("image")
+    if image and not Path(image).is_file():
+        local = exp.ROOT / ".toolchain/rsa.sif"
+        if not local.is_file():
+            raise exp.RunnerError(f"agent image does not exist: {image}")
+        agent["image"] = str(local)
+    binary = agent.get("host_binary")
+    if binary:
+        path = Path(binary)
+        if not path.is_file():
+            discovered = shutil.which(agent["command"][0])
+            if not discovered:
+                raise exp.RunnerError(f"agent binary does not exist: {binary}")
+            path = Path(discovered)
+        agent["host_binary"] = str(path.resolve())
 
 
 def prepare_initial(run: Path) -> None:
@@ -120,11 +164,15 @@ def fork(shared: Path, mode: str) -> Path:
         exp.copy_project(source_base / "analysis/snapshot", analysis / "snapshot")
         for part in ("plan.json", "formats.json", "tests.json", "computation_oracles.json"):
             shutil.copy2(source_base / part, base / part)
+        plan = exp.load_json(base / "plan.json")
+        plan["baseline"] = str(shared / "initial/snapshot")
+        exp.atomic_json(base / "plan.json", plan)
         shutil.copy2(source_base / "checkpoint.json", base / "checkpoint.json")
         exp.atomic_json(analysis / "tests_bobcat_symbolic_results/input_formats.json",
                         exp.load_json(base / "formats.json"))
         config = copy.deepcopy(source_config)
         config.update(run_id=name, parent_run=str(shared), shared_parent=str(shared), shared_generation=False)
+        _localize_fork_config(config)
         config["shared_checkpoint"] = checkpoint
         config["repair"]["mode"] = mode
         config["repair"]["require_case_diagnoses"] = True

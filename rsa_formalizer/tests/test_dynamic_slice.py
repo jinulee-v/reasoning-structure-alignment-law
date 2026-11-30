@@ -65,6 +65,16 @@ class DynamicSliceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid reaching"):
             pipeline.slice_execution_tree(tree, "Answer", "total", {})
 
+    def test_entry_output_wrapper_can_repeat_nested_scope_output(self):
+        inner = dict(kind="variable", name="Answer.total", definition_id=0,
+                     reads=[], children=[])
+        outer = dict(kind="variable", name="Answer.total", definition_id=1,
+                     reads=[{"definition_id": 0}], children=[])
+        tree = [dict(kind="call", name="Answer", children=[
+            dict(kind="call", name="Answer", children=[inner]), outer,
+        ])]
+        self.assertEqual(pipeline.slice_execution_tree(tree, "Answer", "total"), tree)
+
     def test_rejects_merged_duplicate_and_forward_occurrences(self):
         root = dict(
             kind="variable", name="Answer.total", definition_id=1, reads=[], children=[]

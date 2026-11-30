@@ -10,7 +10,7 @@ from contextlib import contextmanager
 
 from rsa_formalizer.stages import formalization
 from rsa_formalizer.stages import utils as exp
-from rsa_formalizer.stages.reasoning_structure_alignment import case_diagnoses
+from rsa_formalizer.stages.reasoning_structure_alignment import case_diagnoses, regression_reviews
 from rsa_formalizer.stages.reasoning_structure_alignment import candidate_review
 
 
@@ -145,7 +145,8 @@ class CaseDiagnosesTest(unittest.TestCase):
         exp.atomic_json(self.feedback / 'replays/attempt-1/index.json', {'remaining_case_ids': ['case-b']})
         self.assertEqual(self.validate_remaining(self.rows[1:]), self.rows[1:])
 
-    def run_fake_agent(self, submit_report, remaining_only=True, mode='reasoning_structure_alignment'):
+    def run_fake_agent(self, submit_report, remaining_only=True, mode='reasoning_structure_alignment',
+                       priority_ids=None, submit_regression=True):
         run = self.root / 'run'
         for part in ['input', 'workspace']:
             (run / part).mkdir(parents=True)
@@ -174,6 +175,7 @@ class CaseDiagnosesTest(unittest.TestCase):
                     exp.copy_project(run / 'workspace', stage / 'snapshot')
                 case_diagnoses.publish_replay(feedback, stage, {
                     'remaining_case_ids': ['case-a', 'case-b'],
+                    'priority_review_case_ids': priority_ids or [],
                     'evidence_index': '/rsa/feedback/replays/attempt-1/index.json',
                 })
             return {'reviewed_cases': 2}
@@ -197,6 +199,22 @@ class CaseDiagnosesTest(unittest.TestCase):
                     service['commands']['replay_candidate']()
             if submit_report:
                 (service['directory'] / case_diagnoses.FILENAME).write_text(json.dumps(self.rows))
+                if priority_ids:
+                    accepted, message = service['check']()
+                    self.assertFalse(accepted)
+                    self.assertIn('regression_reviews.json', message)
+                    if submit_regression:
+                        replay = case_diagnoses.latest_replay(feedback, run / 'workspace')
+                        exp.atomic_json(service['directory'] / regression_reviews.FILENAME, {
+                            'candidate_snapshot_sha256': replay['candidate_snapshot_sha256'],
+                            'reviews': [
+                                {'case_id': case_id,
+                                 'explanation': 'The changed result is supported by the input and statute.'}
+                                for case_id in priority_ids],
+                        })
+                if priority_ids and not submit_regression:
+                    self.assertFalse(service['check']()[0])
+                    return 0, False, 0.1
                 self.assertTrue(service['check']()[0])
                 self.assertEqual(service['commands']['replay_candidate'](), {'reviewed_cases': 2})
             return 0, False, 0.1
@@ -233,6 +251,13 @@ class CaseDiagnosesTest(unittest.TestCase):
         self.assertEqual(binding['remaining_case_ids'], ['case-a', 'case-b'])
         self.assertEqual(binding['candidate_snapshot_sha256'], exp.tree_hash(run / 'workspace'))
 
+    def test_new_disagreement_requires_saved_regression_review(self):
+        run = self.run_fake_agent(submit_report=True, priority_ids=['case-b'])
+        saved = run / 'provision_repair/session/agent/regression_reviews.json'
+        replay = case_diagnoses.latest_replay(run / 'provision_repair/feedback', run / 'workspace')
+        self.assertEqual(regression_reviews.validate(
+            saved, ['case-b'], replay['candidate_snapshot_sha256'])['reviews'][0]['case_id'], 'case-b')
+
     def test_baseline_replay_exposes_remaining_final_answers_without_graphs(self):
         from rsa_formalizer.stages.baselines.final_answer_only import candidate_review as baseline
         run = self.root / 'baseline'
@@ -267,10 +292,14 @@ class CaseDiagnosesTest(unittest.TestCase):
             self.assertEqual(baseline.review(run, {}), report)
             self.assertEqual(replayed.call_count, 1)
         self.assertEqual(report['remaining_case_ids'], ['new'])
+        self.assertEqual(report['priority_review_case_ids'], ['new'])
         latest = case_diagnoses.latest_replay(base / 'feedback', workspace)
         self.assertEqual(latest['remaining_case_ids'], ['new'])
+        self.assertEqual(latest['priority_review_case_ids'], ['new'])
         evidence = exp.load_json(base / 'feedback/replays/attempt-1/new/report.json')
         self.assertEqual(evidence['comparison']['catala_answer'], 1)
+        self.assertEqual(evidence['baseline_comparison']['catala_answer'], 0)
+        self.assertTrue(evidence['priority_review'])
         self.assertNotIn('computation_graph_alignment', evidence['comparison'])
         final_report = run / 'case_diagnoses.json'
         rows = [{'case_id': 'new', 'diagnosis': 'The current result is 1, while the frozen answer is 0.',
@@ -278,6 +307,25 @@ class CaseDiagnosesTest(unittest.TestCase):
         exp.atomic_json(final_report, rows)
         self.assertEqual(case_diagnoses.validate(final_report, base / 'feedback',
                                                 remaining_only=True, workspace=workspace), rows)
+
+    def test_regression_review_requires_exact_latest_priority_cases(self):
+        path = self.root / regression_reviews.FILENAME
+        rows = [{'case_id': 'new', 'explanation': 'The new output follows the statute; the LLM omitted the deduction.'}]
+        snapshot_hash = exp.tree_hash(self.workspace)
+        report = {'candidate_snapshot_sha256': snapshot_hash, 'reviews': rows}
+        with self.assertRaisesRegex(exp.RunnerError, 'missing or invalid regression_reviews.json'):
+            regression_reviews.validate(path, ['new'], snapshot_hash)
+        exp.atomic_json(path, report)
+        self.assertEqual(regression_reviews.validate(path, ['new'], snapshot_hash), report)
+        with self.assertRaisesRegex(exp.RunnerError, 'coverage mismatch'):
+            regression_reviews.validate(path, ['other'], snapshot_hash)
+        with self.assertRaisesRegex(exp.RunnerError, 'coverage mismatch'):
+            regression_reviews.validate(path, [], snapshot_hash)
+        with self.assertRaisesRegex(exp.RunnerError, 'candidate_snapshot_sha256'):
+            regression_reviews.validate(path, ['new'], 'stale-hash')
+        exp.atomic_json(path, {**report, 'reviews': [{'case_id': 'new', 'explanation': '   '}]})
+        with self.assertRaisesRegex(exp.RunnerError, 'explanation'):
+            regression_reviews.validate(path, ['new'], snapshot_hash)
 
     def test_successful_process_without_report_cannot_complete_agent_stage(self):
         with self.assertRaisesRegex(exp.RunnerError, 'case_diagnoses.json'):

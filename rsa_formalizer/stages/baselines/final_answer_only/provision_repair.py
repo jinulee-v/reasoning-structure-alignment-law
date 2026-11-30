@@ -26,6 +26,18 @@ the original /rsa/feedback/index.json or the initial Catala answers. The replay
 index provides the current final answers, structured inputs, and frozen LLM
 reasoning for every case, including newly disagreeing cases. Include exactly
 the latest remaining_case_ids once each; exclude cases that are now aligned.
+Inspect priority_review in each replay response first. It identifies cases
+newly disagreeing with the frozen LLM answer and gives old and new Catala
+answers plus paths to the full input and reasoning. Review each against the
+structured facts and statute; a new LLM disagreement may be a correct repair.
+If the final replay has priority_review_case_ids, save
+/rsa/submission-check/regression_reviews.json as
+{"candidate_snapshot_sha256": "<latest replay hash>", "reviews": [
+  {"case_id": "<ID>", "explanation": "<single-line explanation>"}
+]}. Include exactly one review per priority ID.
+Explain what changed, why the current Catala result should be kept or revised,
+and the relevant LLM reasoning step. Submission checks coverage and format,
+not legal correctness. No file is needed when the final priority list is empty.
 Explain each remaining discrepancy using the current program's answer and the
 frozen reasoning. Rejected LLM answers and unresolved cases remain mismatches.
 Save /rsa/submission-check/case_diagnoses.json (outside /workspace). Each entry
