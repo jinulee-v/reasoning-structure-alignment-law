@@ -11,6 +11,8 @@ import json
 import re
 import unicodedata
 
+from rsa_formalizer.variable_annotations import split_comment
+
 from .trace import _block_provisions, _definition_blocks, provision_ids_overlap
 from .compiled_json import MONEY_TOLERANCE
 
@@ -38,15 +40,19 @@ def source_catalog(snapshot: Path) -> dict:
         scope, children = None, {}
         lines = file.read_text(encoding="utf-8").splitlines()
         for line in lines:
+            line, description = split_comment(line)
+            if line.startswith(("declaration structure ", "declaration enumeration ", "scope ", "```")):
+                scope = None
             match = re.match(r"declaration scope (\w+):", line)
             if match:
                 scope = match[1]
                 children.setdefault(scope, {})
                 continue
-            match = re.match(r"\s+(input|output|internal) (\w+) content (.+)", line)
+            match = re.match(r"\s+(input\s+output|input|output|internal|context) (\w+) (?:content (.+)|(condition))$", line)
             if match and scope:
                 name = scope + "." + match[2]
-                declaration = {"type": match[3].split("#")[0].strip(), "direction": match[1]}
+                declaration = {"type": match[3].strip() if match[3] else "boolean",
+                               "direction": match[1], "description": description or None}
                 if name in declarations and declarations[name].get("file") != file.name:
                     declaration["ambiguous_declaration"] = True
                 declarations[name] = {**declaration, "file": file.name}
@@ -55,6 +61,9 @@ def source_catalog(snapshot: Path) -> dict:
                 children.setdefault(scope, {})[match[1]] = match[2].rsplit(".", 1)[-1]
         scope = None
         for line in lines:
+            line, _ = split_comment(line)
+            if line.startswith(("declaration ", "```")):
+                scope = None
             match = re.match(r"scope (\w+):", line)
             if match:
                 scope = match[1]
@@ -96,6 +105,10 @@ def source_catalog(snapshot: Path) -> dict:
         blocks = sorted({block for member in members
                          for block in definition_blocks.get(tuple(member.split(".", 1)), ())})
         catalog.append({"quantity": name, "aliases": sorted(members),
+                        "description": declarations[name]["description"],
+                        "alias_descriptions": {member: declarations[member]["description"]
+                                               for member in sorted(members)
+                                               if declarations[member]["description"]},
                         "type": declarations[name]["type"], "blocks": blocks,
                         "provisions": sorted({block_provisions[b] for b in blocks if b in block_provisions}),
                         "ambiguous_declaration": any(declarations[m].get("ambiguous_declaration") for m in members)})

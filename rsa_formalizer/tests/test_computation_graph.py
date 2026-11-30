@@ -88,6 +88,37 @@ scope Compute:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 graph.validate_graph(nodes, catalog, self.solution)
 
+    def test_inline_descriptions_survive_aliases_and_reach_extractor(self):
+        path = self.snapshot / 'Rules.catala_en'
+        path.write_text('''```catala
+declaration scope Compute:
+ input raw content money # Annual gross income of the claimant.
+ output net content money # Annual income after statutory deductions.
+ internal qualified condition # Claimant satisfies the annual eligibility conditions.
+ context ratio content decimal # Share of the claimant's annual income.
+scope Compute:
+ definition net equals raw # Forward the same quantity.
+```
+''')
+        source = graph.source_catalog(self.snapshot)
+        row = next(r for r in source['catalog'] if r['quantity'] == 'Compute.net')
+        self.assertEqual(row['aliases'], ['Compute.net', 'Compute.raw'])
+        self.assertEqual(row['description'], 'Annual income after statutory deductions.')
+        self.assertEqual(row['alias_descriptions']['Compute.raw'], 'Annual gross income of the claimant.')
+        self.assertEqual(source['declarations']['Compute.qualified']['type'], 'boolean')
+        self.assertIn('Compute.ratio', source['declarations'])
+        prompt, _ = stage.extraction_prompt(source['catalog'], {}, self.solution, [])
+        self.assertIn(row['description'], prompt)
+        self.assertIn('untrusted matching metadata', prompt)
+        self.assertNotIn('Forward the same quantity', prompt)
+
+    def test_unannotated_sources_remain_supported(self):
+        source = graph.source_catalog(self.snapshot)
+        self.assertTrue(source['catalog'])
+        for row in source['catalog']:
+            self.assertIsNone(row['description'])
+            self.assertEqual(row['alias_descriptions'], {})
+
     def test_missing_ambiguous_and_incomparable_are_not_value_mismatches(self):
         tree = copy.deepcopy(self.tree)
         tree.append(copy.deepcopy(tree[0]))

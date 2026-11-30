@@ -240,6 +240,9 @@ def run_agent_stage(
     elif repair_mode == "baseline_final_answer_only":
         from .baselines.final_answer_only.provision_repair import AGENT_PROMPT
         prompt = AGENT_PROMPT
+    if repair_mode in {"reasoning_structure_alignment", "baseline_final_answer_only"}:
+        from rsa_formalizer.variable_annotations import PROMPT as annotation_prompt
+        prompt += "\n\n" + annotation_prompt
     resume_context = config.get("repair", {}).get("resume_context")
     if resume_context:
         prompt += "\n\nInterrupted-run recovery context:\n" + resume_context + "\n"

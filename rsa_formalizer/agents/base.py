@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from rsa_formalizer.variable_annotations import PROMPT as VARIABLE_ANNOTATION_PROMPT
+
 from rsa_formalizer.stages.utils.guidance import (
     canonical_dataset_name,
     semantic_guidance,
@@ -217,6 +219,8 @@ provision and will be rejected. Connect provision-local rules through Catala
 scope calls and dependencies into the evaluator-facing output; do not replace
 them with a disconnected monolithic approximation.
 Before finishing, verify that all fences are correctly filled. If any fence includes meaningless content like comments or no-op, the submission will be rejected. A single Catala scope definition can be distributed across multiple fences: repeat `scope A:` in each relevant fence, and Catala will merge those blocks into the same scope. Use this to place each rule's definition or exception beside the provision it formalizes while keeping the rule connected to a machine-callable output.
+
+{VARIABLE_ANNOTATION_PROMPT}
 
 Treat absence as data, not as a convenient default. Represent every input or
 intermediate fact that may legitimately be unstated as `optional of T`. In the

@@ -10,6 +10,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from rsa_formalizer.variable_annotations import POLICY as VARIABLE_ANNOTATION_POLICY, missing_descriptions
+
 from .catala import (
     catala_sources,
     copy_project,
@@ -662,6 +664,13 @@ def validate_requirement_scope_outputs(
 
 def validate_workspace(input_directory: Path, workspace: Path) -> dict[str, Any]:
     # Validate protected inputs and reject insubstantial Catala submissions.
+    # New runs opt in; existing frozen experiments remain resumable.
+    config_path = input_directory.parent / "config.json"
+    require_descriptions = (
+        config_path.is_file()
+        and load_json(config_path).get("variable_annotations", {}).get("policy")
+        == VARIABLE_ANNOTATION_POLICY
+    )
     baseline_files = relative_files(input_directory)
     workspace_files = relative_files(workspace)
     if baseline_files.keys() != workspace_files.keys():
@@ -710,6 +719,18 @@ def validate_workspace(input_directory: Path, workspace: Path) -> dict[str, Any]
             )
             nonempty_blocks += sum(bool(block.strip()) for block in candidate.blocks)
             candidate_blocks[relative] = candidate.blocks
+            if require_descriptions and not (
+                fixed_definitions
+                and relative.startswith(("Definition.catala_", "Definitions.catala_"))
+            ):
+                for index, block in enumerate(candidate.blocks, 1):
+                    missing = missing_descriptions(block.decode("utf-8"))
+                    if missing:
+                        line, name = missing[0]
+                        raise RunnerError(
+                            f"{relative} fence {index}, line {line}: variable {name!r} "
+                            "requires a nonempty inline # description on its declaration line"
+                        )
         elif relative == REQUIREMENT_OUTPUTS_FILE:
             pass
         elif baseline_path.read_bytes() != candidate_path.read_bytes():

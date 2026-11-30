@@ -200,6 +200,25 @@ The initial validation, generation prompts, responses, snapshots, and usage stay
 in this one run. An interrupted initial run resumes with
 `main_initial.py resume RUN_DIRECTORY`.
 
+New runs require nonempty inline comments on every variable declaration in
+editable Catala fences, for example:
+
+```catala
+internal adjusted_income content money # Annual income of the claimant after statutory deductions.
+```
+
+Describe entity roles, units, and periods where relevant. This covers scope
+variables (including conditions), structure fields, named subscopes, and
+top-level constants/functions. Fixed shared input files remain protected.
+Distinct statutory intermediate quantities must be named scope variables;
+ordinary arithmetic subexpressions, local bindings, and compiler temporaries
+need no separate declaration. Submission checks enforce the inline format for
+runs with `variable_annotations.policy = inline_variable_comments_v1`; older
+runs remain resumable. The scalar quantity catalog preserves declaration and
+alias descriptions for graph matching. Descriptions are metadata, not evidence
+of computed values, dependencies, or legal correctness; graph conclusions still
+require quotations from independently generated reasoning.
+
 Names use UTC and the coding-agent model:
 
 ```text

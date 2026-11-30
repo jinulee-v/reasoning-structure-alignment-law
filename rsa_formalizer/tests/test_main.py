@@ -158,12 +158,12 @@ document = workspace / "statute.catala_en"
 text = document.read_text()
 text = text.replace(
     "```catala\\n```",
-    "```catala\\ndeclaration Answer content integer\\ndeclaration Other content integer\\n````"[:-1],
+    "```catala\\ndeclaration Answer content integer # Primary answer.\\ndeclaration Other content integer # Secondary answer.\\n````"[:-1],
     1,
 )
 text = text.replace(
     "```catala\\n```",
-    "```catala\\ndeclaration Answer content integer\\ndeclaration Other content integer\\n````"[:-1],
+    "```catala\\ndeclaration Answer content integer # Primary answer.\\ndeclaration Other content integer # Secondary answer.\\n````"[:-1],
     1,
 )
 document.write_text(text)
@@ -310,7 +310,7 @@ print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 120, "outp
     def test_agent_stage_persists_rejected_insubstantial_submission(self) -> None:
         script = self.fake_apptainer.read_text(encoding="utf-8")
         script = script.replace(
-            "declaration Answer content integer\\ndeclaration Other content integer\\n",
+            "declaration Answer content integer # Primary answer.\\ndeclaration Other content integer # Secondary answer.\\n",
             "# comment-only marker\\n",
         )
         self.fake_apptainer.write_text(script, encoding="utf-8")

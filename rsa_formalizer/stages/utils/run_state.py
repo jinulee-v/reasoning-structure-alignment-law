@@ -12,6 +12,7 @@ from typing import Any
 from rsa_formalizer import agents
 from rsa_formalizer.agents import apptainer
 from rsa_formalizer.agents.base import AgentConfigurationError
+from rsa_formalizer.variable_annotations import POLICY as VARIABLE_ANNOTATION_POLICY
 from .guidance import canonical_dataset_name, without_input_description_guidance
 from .catala import tree_hash
 from .common import (
@@ -146,6 +147,7 @@ def create_run(args: Any) -> Path:
         "created_at": utc_now(),
         "dataset": {"name": dataset.name, "source": str(dataset)},
         "agent": agent,
+        "variable_annotations": {"policy": VARIABLE_ANNOTATION_POLICY},
         "repair": repair_settings,
         "reasoning_trace": {
             "provider": reasoning_trace_provider,
