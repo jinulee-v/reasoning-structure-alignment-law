@@ -1,0 +1,6 @@
+OpenExempt: A Diagnostic Benchmark for Legal Reasoning and a Framework for Creating Custom Benchmarks on Demand
+Sergio Servantez, Sarah B. Lawsky, Rajiv Jain, Daniel W. Linna Jr., Kristian Hammond
+Source: https://github.com/servantez/OpenExempt
+Imported commit: ec6fa2547431096588ce2d3ef107b8adc33cd4fe
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Changes: Catala exemption parameters, independent valuation, and estate-wide allocation search generated from the pinned OpenExempt source. Allowed jurisdiction choices and asset applicability labels are supplied as inputs; AE and EC are outside this port.

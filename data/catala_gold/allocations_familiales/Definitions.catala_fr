@@ -1,0 +1,74 @@
+> Module Definitions
+
+# Entrées de l'inférence des allocations familiales
+
+Le champ d'application public `Api.InférenceAllocationsFamiliales` reçoit les
+faits ci-dessous. `EnfantEntrée` et `PriseEnCharge` sont déclarés dans le
+programme source (`Allocations_familiales.catala_fr`). Chaque enfant porte un
+identifiant, sa rémunération mensuelle, sa date de naissance, son mode de prise
+en charge et les deux faits relatifs aux droits déjà ouverts et à l'aide au
+logement personnelle.
+
+| Entrée | Type | Description |
+| --- | --- | --- |
+| `date_courante` | `date` | Date à laquelle les droits sont calculés. |
+| `enfants` | `liste de Allocations_familiales.EnfantEntrée` | Enfants du foyer et leurs faits individuels. |
+| `ressources_ménage` | `argent` | Ressources du ménage utilisées pour les plafonds. |
+| `résidence` | `France.Collectivité` | Collectivité française de résidence. |
+| `personne_charge_effective_permanente_est_parent` | `condition` | Le responsable effectif et permanent est-il un parent ? |
+| `personne_charge_effective_permanente_remplit_titre_I` | `condition` | Le responsable remplit-il les conditions du titre I ? |
+| `avait_enfant_à_charge_avant_1er_janvier_2012` | `condition` | Fait historique utilisé pour les règles transitoires de Mayotte. |
+
+La sortie `montant_versé` est le montant mensuel des allocations familiales.
+
+## Contrat d’entrée complet
+
+Les déclarations ci-dessous reproduisent les structures et énumérations
+utilisées par les entrées de `Api`. Elles sont affichées comme extraits pour
+rendre le contrat lisible en un seul fichier ; les déclarations exécutables
+restent dans les fichiers sources indiqués. Les types `date`, `argent`,
+`entier`, `décimal`, `booléen` et `liste` sont des types Catala.
+
+### Mode de prise en charge
+
+Source : `prologue.catala_fr` (module `Allocations_familiales`).
+
+```text
+déclaration énumération PriseEnCharge:
+  -- GardeAlternéePartageAllocations
+  -- GardeAlternéeAllocataireUnique
+  -- EffectiveEtPermanente
+  -- ServicesSociauxAllocationVerséeÀLaFamille
+  -- ServicesSociauxAllocationVerséeAuxServicesSociaux
+```
+
+### Enfant fourni en entrée
+
+Source : `epilogue.catala_fr` (module `Allocations_familiales`).
+
+```text
+déclaration structure EnfantEntrée:
+  donnée d_identifiant contenu entier
+  donnée d_rémuneration_mensuelle contenu argent
+  donnée d_date_de_naissance contenu date
+  donnée d_prise_en_charge contenu PriseEnCharge
+  donnée d_a_déjà_ouvert_droit_aux_allocations_familiales contenu booléen
+  donnée d_bénéficie_titre_personnel_aide_personnelle_logement contenu booléen
+```
+
+### Collectivité de résidence
+
+Source : `modules/France.catala_fr` (module `France`). Type de `résidence`.
+
+```text
+déclaration énumération Collectivité:
+  -- Guadeloupe
+  -- Guyane
+  -- Martinique
+  -- LaRéunion
+  -- SaintBarthélemy
+  -- SaintMartin
+  -- Métropole
+  -- SaintPierreEtMiquelon
+  -- Mayotte
+```

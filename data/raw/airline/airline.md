@@ -23,7 +23,7 @@ Do not edit `Definitions.catala_en`; it is the fixed shared input contract.
 
 `Api.catala_en` contains the following requirement:
 
-- `TotalCost.total_cost`: calculate the total cost of a concrete passenger
+- `TotalCost.total_cost`: calculate the minimum total cost of a concrete passenger
   itinerary, including the ticket price, checked-bag charges, excess-size and
   excess-weight charges, special-item charges, and all applicable waivers and
   allowances. Return a non-optional monetary amount; `total_cost` itself must

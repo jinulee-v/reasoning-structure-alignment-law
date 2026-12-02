@@ -1,0 +1,1192 @@
+# CLARE — 강도편 (형법 제333조~제339조)
+#
+#   제333조 강도      offense.robbery
+#   제334조 특수강도   QUALIFY(강도, 특수강도 사유)
+#   제335조 준강도     COMPOSE(절도, 폭행·협박, 목적 bundle)
+#   제337조 강도상해   COMPOSE(강도, 상해, 상해의 고의)
+#   제337조 강도치상   QUALIFY(강도, 상해 결과 가중)
+#   제338조 강도살인   COMPOSE(강도, 살인, 살인의 고의)
+#   제338조 강도치사   QUALIFY(강도, 사망 결과 가중)
+#   제339조 강도강간   COMPOSE(강도, 강간)
+#
+#   * `elements`는 일곱 칸(subject/object/conduct/circumstance/result/causation/mental)
+#   * 요건 조합은 REF/ALL/ANY/ONE_OF/NOT 다섯개
+#
+
+# ==== ground_fact (4) ====
+
+- id: ground_fact.death_of_victim
+  arguments: [{name: victim, type: entity}]
+  canonical_meaning: "사망 결과"
+  semantic_sort: event
+  source_refs: [{comment_id: "comm_001692_제250조_Ⅰ.1_0", section_path: "Ⅰ.1", quote: "살인죄는 사람을 살해함으로써 성립한다."}]
+
+- id: ground_fact.injury_conduct
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  canonical_meaning: "상해의 수단이 되는 유형력 또는 그 밖의 방법을 사용"
+  semantic_sort: conduct
+  source_refs: [{comment_id: "comm_001692_제257조_Ⅰ.1_0", section_path: "Ⅰ.1", quote: "상해죄는 고의로 사람의 신체를 상해함으로써 성립한다."}]
+
+- id: ground_fact.killing_conduct
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  canonical_meaning: "살해행위(수단불문)"
+  semantic_sort: conduct
+  source_refs: [{comment_id: "comm_001692_제250조_Ⅰ.1_0", section_path: "Ⅰ.1", quote: "살인죄는 사람을 살해함으로써 성립한다."}]
+
+- id: ground_fact.vaginal_intercourse_conduct
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  canonical_meaning: "성기 삽입·결합"
+  evidence_scope: same_actor_episode
+  source_refs: [{comment_id: "comm_001692_제297조_Ⅰ.1_0", section_path: "Ⅰ.1", quote: "강간죄의 간음은 성기의 삽입 또는 결합을 의미한다."}]
+
+# ==== legal_element (32) ====
+
+- id: legal_element.aggravated_result_attribution
+  arguments: [{name: event, type: entity}, {name: result, type: entity}]
+  canonical_meaning: "중한 결과가 기본범죄 행위에 상당인과관계로 귀속된다."
+  legal_standard: "결과에 대한 예견가능성과 상당인과관계가 인정되는지 여부"
+  authority_refs:
+    - {authority_basis: commentary, citation: "Gate① Master v3 §2.1이 canonicalize한 외부 fixture supporting dependency; 제164조·제259조·제301조·제337조·제338조"}
+
+- id: legal_element.assault_conduct
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  canonical_meaning: "사람의 신체에 대한 유형력 행사"
+  semantic_sort: conduct
+  legal_standard: "사람의 신체에 대하여 유형력을 행사하였는지 여부. 상해의 결과 또는 생리적 기능 훼손이 발생하였는지는 여기서 묻지 않는다."
+  authority_refs:
+    - {authority_basis: statute_text, citation: "형법 제260조 제1항"}
+    - {authority_basis: judicial_precedent, citation: "폭행죄의 폭행은 사람의 신체에 대한 유형력의 행사를 뜻하고 직접적인 신체 접촉을 요하지 않는다"}
+
+- id: legal_element.coercion_induced_sexual_act_causation
+  arguments: [{name: coercion, type: entity}, {name: sexual_act, type: entity}]
+  canonical_meaning: "폭행·협박과 성적 행위 사이의 인과관계"
+  legal_standard: "폭행·협박과 간음 또는 추행 사이에 인과관계가 있는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제297조; 제298조"}]
+
+- id: legal_element.coercion_sufficiency_for_rape
+  arguments: [{name: coercion, type: entity}]
+  canonical_meaning: "항거불능/현저곤란 정도"
+  legal_standard: "폭행·협박이 피해자의 항거를 불가능하게 하거나 현저히 곤란하게 할 정도인지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제297조"}]
+
+- id: legal_element.coercive_conduct
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  grounded_by: [legal_element.assault_conduct, legal_element.harm_notification]
+  canonical_meaning: "폭행·협박"
+  legal_standard: "피해자에 대하여 폭행 또는 협박을 가하였는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제297조; 제298조"}]
+
+- id: legal_element.commencement_of_execution
+  arguments: [{name: actor, type: entity}, {name: act, type: entity}]
+  canonical_meaning: "구성요건적 행위를 직접 개시함(실행의 착수)"
+  legal_standard: "범죄구성요건의 실현에 직접 관련된 행위를 개시하여 법익침해의 구체적 위험이 발생하였는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제25조 제1항"}]
+
+- id: legal_element.conspiracy_agreement
+  arguments: [{name: actor, type: entity}, {name: act, type: entity}]
+  canonical_meaning: "2인 이상 특정 범죄 실행 합의+실질적 위험성"
+  legal_standard: "둘 이상의 사람이 특정 범죄의 실행을 합의하고 그 합의가 실질적 위험성을 갖는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제28조"}]
+
+- id: legal_element.dangerous_weapon_carriage
+  arguments: [{name: actor, type: entity}]
+  canonical_meaning: "흉기(살상·파괴용 또는 준하는 위험성) 소지"
+  legal_standard: "살상·파괴용이거나 그에 준하는 위험성이 있는 흉기를 휴대하였는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제331조 제2항"}]
+
+- id: legal_element.dangerousness
+  arguments: [{name: act, type: entity}]
+  canonical_meaning: "불능미수의 위험성"
+  legal_standard: "수단 또는 대상의 착오가 있더라도 행위가 법익침해의 구체적 위험성을 가졌는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제27조"}]
+
+- id: legal_element.directness_of_coercion_by_offender
+  arguments: [{name: actor, type: entity}]
+  canonical_meaning: "행위자 본인 직접 가함"
+  legal_standard: "폭행·협박을 행위자 본인이 직접 가하였는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제297조; 제298조"}]
+
+- id: legal_element.harm_notification
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  canonical_meaning: "해악의 고지"
+  legal_standard: "사람으로 하여금 공포심을 일으킬 수 있는 정도의 해악을 고지하였는지 여부. 고지되는 해악의 법익 종류에는 제한이 없고 작위·부작위, 현재·장래, 조건부도 포함한다. 상대방이 현실로 공포심을 일으켰을 것은 요하지 않으나, 상대방이 고지의 의미를 이해할 수 있는 정신적 능력을 갖추고 그 의미를 인식하였어야 한다."
+  authority_refs:
+    - {authority_basis: statute_text, citation: "형법 제283조 제1항"}
+    - {authority_basis: commentary, citation: "주석형법 제283조 Ⅰ.2 실행행위"}
+
+- id: legal_element.homicide_intent
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  canonical_meaning: "사망 결과에 대한 별도 고의"
+  legal_standard: "사망 결과의 발생을 인식하고 이를 의욕하거나 용인하였는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제338조"}]
+
+- id: legal_element.injury_intent
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  canonical_meaning: "상해에 대한 별도 고의"
+  legal_standard: "상해 결과의 발생을 인식하고 이를 의욕하거나 용인하였는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제301조; 제337조"}]
+
+- id: legal_element.injury_result
+  arguments: [{name: victim, type: entity}]
+  canonical_meaning: "상해 결과(생리적 기능 훼손)"
+  semantic_sort: event
+  legal_standard: "신체의 완전성 또는 생리적 기능을 훼손하는 상해 결과가 발생하였는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제257조"}]
+
+- id: legal_element.intent
+  arguments: [{name: actor, type: entity}, {name: act, type: entity}]
+  canonical_meaning: "객관적 구성요건요소 인식+실현 용인(고의)"
+  legal_standard: "행위자가 구성요건적 사실을 인식하고 그 실현을 의욕하거나 용인하였는지 여부"
+  evidence_scope: same_actor_episode
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제13조"}]
+
+- id: legal_element.joint_commission_by_two_or_more
+  arguments: [{name: actor, type: entity}]
+  canonical_meaning: "2인 이상 현장적 협동"
+  legal_standard: "둘 이상이 현장에서 시간적·장소적으로 협동하여 범행하였는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제331조 제2항"}]
+
+- id: legal_element.means_or_object_defect
+  arguments: [{name: act, type: entity}, {name: object, type: entity}]
+  canonical_meaning: "수단 또는 대상의 착오로 결과 발생이 처음부터 불가능함"
+  legal_standard: "실행의 수단이나 대상의 착오로 인하여 행위 당시 결과가 발생하는 것이 처음부터 불가능하였는지 여부. 결과가 실제로 발생하지 않았다는 사실만으로는 부족하고, 그 수단이나 대상으로는 결과가 발생할 수 없었어야 한다. 위험성의 유무는 여기서 판단하지 않는다."
+  semantic_exclusions:
+    - "의도한 재물이 실제 장소에 존재하지 않는 대상의 부재·결함은 이 predicate의 긍정 사유이며, FALSE 사유가 아니다."
+    - "결과가 실제로 발생하지 않았다는 사실만으로는 수단·대상 결함을 인정하지 않는다."
+  evidence_scope: same_actor_episode
+  authority_refs:
+    - {authority_basis: statute_text, citation: "형법 제27조"}
+    - {authority_basis: commentary, citation: "comm_001692_제27조_Ⅲ.2_5 Ⅲ.2"}
+
+- id: legal_element.natural_person_victim_status
+  arguments: [{name: victim, type: entity}]
+  canonical_meaning: "출생 후 사망하지 않은 자연인, 타인"
+  legal_standard: "보호법익의 주체가 출생 후 사망하지 않은 타인의 자연인인지 여부"
+  evidence_scope: same_actor_episode
+  authority_refs: [{authority_basis: commentary, citation: "predicate_dictionary_master_v3.md §2.1 (배치⑨ 250조 재사용)"}]
+
+- id: legal_element.nighttime_entry
+  arguments: [{name: actor, type: entity}, {name: premises, type: entity}]
+  canonical_meaning: "침입행위가 일몰~일출 사이에 이루어진 야간성"
+  legal_standard: "주거 등 출입행위가 일몰부터 일출까지의 야간에 이루어졌는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제330조"}]
+
+- id: legal_element.object_ownership_other
+  arguments: [{name: property, type: entity}]
+  canonical_meaning: "타인 소유물(무주물 제외, 민법상 소유권 귀속 판단)"
+  legal_standard: "무주물이 아닌 타인의 소유물인지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제366조"}]
+
+- id: legal_element.pecuniary_benefit_acquisition
+  arguments: [{name: actor, type: entity}, {name: beneficiary, type: entity}, {name: benefit, type: entity}]
+  canonical_meaning: "재물 외의 재산상 이익을 행위자 또는 제3자에게 귀속시킴"
+  legal_standard: "행위자 또는 제3자가 구체적인 재산상 이익을 취득하였는지 여부. 재물의 점유 이전은 여기에 해당하지 않는다."
+  # `beneficiary`가 행위자 자신이면 제333조의 "재산상의 이익을 취득", 제3자이면 "제삼자로 하여금 이를 취득하게 한 때" 
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제333조"}]
+
+- id: legal_element.possession
+  arguments: [{name: possessor, type: entity}, {name: property, type: entity}]
+  canonical_meaning: "사실상 지배+점유의사"
+  legal_standard: "재물에 대한 사실상 지배와 점유의사가 인정되는지 여부"
+  evidence_scope: same_actor_episode
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제329조"}]
+
+- id: legal_element.preparatory_conduct
+  arguments: [{name: actor, type: entity}, {name: act, type: entity}]
+  canonical_meaning: "목적한 범죄를 위한 물적 준비행위"
+  legal_standard: "특정 범죄의 실행을 위한 외부적·물적 준비행위에 해당하는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제28조"}]
+
+- id: legal_element.purpose_to_avoid_arrest
+  arguments: [{name: actor, type: entity}]
+  canonical_meaning: "체포면탈 목적"
+  legal_standard: "체포를 면할 목적이 있었는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제335조"}]
+
+- id: legal_element.purpose_to_commit_target_offense
+  arguments: [{name: actor, type: entity}, {name: offense, type: entity}]
+  canonical_meaning: "준비·합의가 특정 범죄 실현 목적으로 이루어짐"
+  legal_standard: "준비 또는 합의가 특정 목적범죄의 실현을 지향한 것인지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제28조"}]
+
+- id: legal_element.purpose_to_conceal_evidence
+  arguments: [{name: actor, type: entity}]
+  canonical_meaning: "증거인멸 목적"
+  legal_standard: "죄적을 인멸할 목적이 있었는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제335조"}]
+
+- id: legal_element.purpose_to_resist_recapture
+  arguments: [{name: actor, type: entity}]
+  canonical_meaning: "탈환항거 목적"
+  legal_standard: "재물의 탈환에 항거할 목적이 있었는지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제335조"}]
+
+- id: legal_element.result_causation
+  arguments: [{name: act, type: entity}, {name: result, type: entity}]
+  canonical_meaning: "행위와 구성요건적 결과 사이의 상당인과관계"
+  legal_standard: "행위와 그 죄의 구성요건적 결과 사이에 상당인과관계가 인정되는지 여부"
+  authority_refs:
+    - {authority_basis: statute_text, citation: "형법 제17조"}
+    - {authority_basis: commentary, citation: "상당인과관계설 (결과범 일반의 인과관계 판단기준)"}
+
+- id: legal_element.robbery_level_violence
+  arguments: [{name: actor, type: entity}, {name: victim, type: entity}]
+  grounded_by: [legal_element.assault_conduct, legal_element.harm_notification]
+  canonical_meaning: "반항억압 정도의 폭행·협박"
+  semantic_sort: conduct
+  legal_standard: "폭행 또는 협박이 피해자의 반항을 억압하거나 현저히 곤란하게 할 정도인지 여부"
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제333조"}]
+
+- id: legal_element.taking_conduct
+  arguments: [{name: actor, type: entity}, {name: property, type: entity}]
+  canonical_meaning: "타인이 점유하는 재물을 점유자의 의사에 반하여 자기 또는 제3자의 점유로 옮김(절취)"
+  legal_standard: "점유자의 의사에 반하여 타인의 점유를 배제하고 자기 또는 제3자의 새로운 점유를 설정하였는지 여부. 새로운 점유를 설정하기에 이르지 못하였으면 인정되지 않는다."
+  evidence_scope: same_actor_episode
+  authority_refs:
+    - {authority_basis: statute_text, citation: "형법 제329조"}
+    - {authority_basis: commentary, citation: "comm_001692_제329조_Ⅰ.1_0 Ⅰ.1"}
+
+- id: legal_element.unlawful_appropriation_intent
+  arguments: [{name: actor, type: entity}, {name: property, type: entity}]
+  canonical_meaning: "불법영득의사(대상이 재산상 이익이면 불법이득의사)"
+  legal_standard: "권리자를 배제하고 그 대상을 경제적 용법에 따라 이용·처분하려는 의사가 있는지 여부. 대상이 재물이면 불법영득의사, 재산상 이익이면 강학상 불법이득의사로 부르며 판단 내용은 같다."
+  semantic_exclusions:
+    - "처분권자의 동의가 있다고 착오한 사실만으로 경제적 이용·처분 의사 자체를 부정하지 않는다. 그 착오가 범죄 성립에 미치는 효과는 mistake/doctrine route에서 별도로 평가한다."
+  evidence_scope: same_actor_episode
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제329조"}]
+
+- id: legal_element.voluntary_cessation_or_prevention
+  arguments: [{name: actor, type: entity}, {name: act, type: entity}]
+  canonical_meaning: "자의에 의한 중지·결과방지(중지범)"
+  legal_standard: "행위자가 외부 장애가 아닌 자의로 실행을 중지하거나 결과 발생을 방지하였는지 여부"
+  evidence_scope: same_actor_episode
+  authority_refs: [{authority_basis: statute_text, citation: "형법 제26조"}]
+
+# ==== primitive (4) ====
+
+- id: primitive.homicide_intent
+  ref: legal_element.homicide_intent
+  ref_kind: legal_element
+
+- id: primitive.injury_intent
+  ref: legal_element.injury_intent
+  ref_kind: legal_element
+
+- id: primitive.natural_person_victim_status
+  ref: legal_element.natural_person_victim_status
+  ref_kind: legal_element
+
+- id: primitive.robbery_level_violence
+  ref: legal_element.robbery_level_violence
+  ref_kind: legal_element
+
+# ==== element_bundle (1) ====
+
+- id: bundle.quasi_robbery_purpose
+  requires:
+    op: any
+    args:
+      - {op: ref, ref: legal_element.purpose_to_resist_recapture}
+      - {op: ref, ref: legal_element.purpose_to_avoid_arrest}
+      - {op: ref, ref: legal_element.purpose_to_conceal_evidence}
+
+# ==== relation (2) ====
+
+- id: relation.causal_nexus
+  left_type: event
+  right_type: event
+  evaluation: evaluative
+  canonical_meaning: "구성행위와 결과 사이의 인과관계"
+  legal_standard: "행위가 없었더라면 결과가 발생하지 않았을 조건관계와 객관적 귀속이 인정되는지"
+
+- id: relation.occasion_identity
+  left_type: conduct
+  right_type: conduct
+  evaluation: evaluative
+  canonical_meaning: "두 구성행위가 동일한 범행 기회에서 이루어진 관계"
+  legal_standard: "두 행위가 시간·장소·행위 연속성상 하나의 범행 기회에 속하는지"
+
+# ==== qualifier (3) ====
+
+- id: qualifier.robbery_aggravated_death_result
+  description: "형법 제338조 강도치사의 사망 결과 가중. 강도·특수강도가 공유한다(같은 조문)."
+  projected_result_source: offense.homicide
+  additions:
+    result: {op: ref, ref: ground_fact.death_of_victim}
+    causation: {op: ref, ref: legal_element.aggravated_result_attribution}
+
+- id: qualifier.robbery_aggravated_injury_result
+  description: "형법 제337조 강도치상의 상해 결과 가중. 강도·특수강도가 공유한다(같은 조문)."
+  projected_result_source: offense.injury
+  additions:
+    result: {op: ref, ref: legal_element.injury_result}
+    causation: {op: ref, ref: legal_element.aggravated_result_attribution}
+
+- id: qualifier.special_robbery_circumstances
+  description: "형법 제334조 제1·2항의 특수강도 가중 사유"
+  additions:
+    circumstance:
+      op: any
+      args:
+        - {op: ref, ref: legal_element.nighttime_entry}
+        - {op: ref, ref: legal_element.dangerous_weapon_carriage}
+        - {op: ref, ref: legal_element.joint_commission_by_two_or_more}
+
+# ==== offense (5) ====
+
+- id: offense.homicide
+  identity: {name: "살인죄", statutory_refs: ["형법 제250조 제1항"]}
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제250조 제1항"}]
+  indirect_principal_capability: {legally_possible: true}
+  protected_interests: [life]
+  elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct: {op: ref, ref: ground_fact.killing_conduct}
+    result: {op: ref, ref: ground_fact.death_of_victim}
+    causation: {op: ref, ref: legal_element.result_causation}
+    mental: {op: ref, ref: legal_element.intent}
+  exports:
+    conduct: ground_fact.killing_conduct
+    result: ground_fact.death_of_victim
+
+- id: offense.injury
+  identity: {name: "상해죄", statutory_refs: ["형법 제257조 제1항"]}
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제257조 제1항"}]
+  participation_constraints:
+    statutory_deeming:
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.concurrent_independent_acts}
+          - {op: ref, ref: legal_element.same_object_of_result}
+          - {op: ref, ref: legal_element.causal_origin_unascertained}
+  indirect_principal_capability: {legally_possible: true}
+  protected_interests: [body]
+  elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct: {op: ref, ref: ground_fact.injury_conduct}
+    result: {op: ref, ref: legal_element.injury_result}
+    causation: {op: ref, ref: legal_element.result_causation}
+    mental: {op: ref, ref: legal_element.intent}
+  exports:
+    conduct: ground_fact.injury_conduct
+    result: legal_element.injury_result
+  qualifiers: [qualifier.serious_injury_result]
+
+- id: offense.rape
+  identity: {name: "강간죄", statutory_refs: ["형법 제297조"]}
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제297조"}]
+  indirect_principal_capability: {legally_possible: true}
+  protected_interests: [sexual_self_determination]
+  elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.coercive_conduct}
+        - {op: ref, ref: ground_fact.vaginal_intercourse_conduct}
+    causation: {op: ref, ref: legal_element.coercion_induced_sexual_act_causation}
+    circumstance:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.directness_of_coercion_by_offender}
+        - {op: ref, ref: legal_element.coercion_sufficiency_for_rape}
+    mental: {op: ref, ref: legal_element.intent}
+
+- id: offense.robbery
+  identity: {name: "강도죄", statutory_refs: ["형법 제333조"]}
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제333조"}]
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  protected_interests: [property, possession, liberty]
+  elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.robbery_level_violence}
+        - {op: any, args: [{op: ref, ref: legal_element.taking_conduct}, {op: ref, ref: legal_element.pecuniary_benefit_acquisition}]}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+
+- id: offense.theft
+  identity: {name: "절도죄", statutory_refs: ["형법 제329조"]}
+  kinship_relevant_victim_roles: [owner, possessor]
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제329조"}]
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  protected_interests: [property, possession]
+  elements:
+    object:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.object_ownership_other}
+        - {op: ref, ref: legal_element.possession}
+    conduct: {op: ref, ref: legal_element.taking_conduct}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+
+# ==== derived_offense (7) ====
+
+- id: derived_offense.quasi_robbery
+  statutory_applicability_bridges:
+    - basis: "형법 제335조 '제333조 및 제334조의 예에 따른다'"
+      effect: penalty_classification
+      classes: {ordinary: "제333조의 예", special: "제334조의 예"}
+    - basis: "형법 제337조~제339조의 주체 '강도' - 준강도 포함 (83도3043)"
+      effect: component_substitution
+      to: offense.robbery
+      selector: {statute_articles: [제337조, 제338조, 제339조]}
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제335조"}]
+  identity: {name: "준강도죄", statutory_refs: ["형법 제335조"]}
+  candidate_materialization:
+    episode_constraint: same
+    binding_sets:
+      - [offense.theft, offense.injury]
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  derivation:
+    kind: compose
+    components:
+      - {kind: offense, ref: offense.theft, local_key: theft_part}
+      - {kind: primitive, ref: primitive.natural_person_victim_status, local_key: victim, slot: object}
+      - {kind: primitive, ref: primitive.robbery_level_violence, local_key: violence, slot: conduct}
+      - kind: bundle
+        ref: bundle.quasi_robbery_purpose
+        local_key: quasi_robbery_purpose
+        placement:
+          legal_element.purpose_to_resist_recapture: mental
+          legal_element.purpose_to_avoid_arrest: mental
+          legal_element.purpose_to_conceal_evidence: mental
+    relations:
+      - {relation: relation.occasion_identity, left: theft_part, right: violence, left_view: conduct, right_view: conduct}
+  flattened_elements:
+    object:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.natural_person_victim_status}
+        - {op: ref, ref: legal_element.object_ownership_other}
+        - {op: ref, ref: legal_element.possession}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.taking_conduct}
+        - {op: ref, ref: legal_element.robbery_level_violence}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+        - op: any
+          args:
+            - {op: ref, ref: legal_element.purpose_to_avoid_arrest}
+            - {op: ref, ref: legal_element.purpose_to_conceal_evidence}
+            - {op: ref, ref: legal_element.purpose_to_resist_recapture}
+            
+- id: derived_offense.robbery_causing_death_by_aggravated_result
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제338조"}]
+  identity: {name: "강도치사죄", statutory_refs: ["형법 제338조"]}
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  aggravated_result_kind: genuine
+  derivation:
+    kind: qualify
+    base: offense.robbery
+    qualifier: qualifier.robbery_aggravated_death_result
+    relations:
+      - {relation: relation.causal_nexus, left: base, right: result, left_view: event, right_view: event}
+  flattened_elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.robbery_level_violence}
+        - {op: any, args: [{op: ref, ref: legal_element.pecuniary_benefit_acquisition}, {op: ref, ref: legal_element.taking_conduct}]}
+    result: {op: ref, ref: ground_fact.death_of_victim}
+    causation: {op: ref, ref: legal_element.aggravated_result_attribution}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+
+- id: derived_offense.robbery_causing_injury_by_aggravated_result
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제337조"}]
+  identity: {name: "강도치상죄", statutory_refs: ["형법 제337조"]}
+  candidate_materialization:
+    episode_constraint: same
+    binding_sets:
+      - [offense.robbery, offense.injury]
+      - [derived_offense.quasi_robbery, offense.injury]
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  aggravated_result_kind: genuine
+  derivation:
+    kind: qualify
+    base: offense.robbery
+    qualifier: qualifier.robbery_aggravated_injury_result
+    relations:
+      - {relation: relation.causal_nexus, left: base, right: result, left_view: event, right_view: event}
+  flattened_elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.robbery_level_violence}
+        - {op: any, args: [{op: ref, ref: legal_element.pecuniary_benefit_acquisition}, {op: ref, ref: legal_element.taking_conduct}]}
+    result: {op: ref, ref: legal_element.injury_result}
+    causation: {op: ref, ref: legal_element.aggravated_result_attribution}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+
+- id: derived_offense.robbery_causing_intentional_homicide
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제338조"}]
+  identity: {name: "강도살인죄", statutory_refs: ["형법 제338조"]}
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  derivation:
+    kind: compose
+    components:
+      - {kind: offense, ref: offense.robbery, local_key: robbery_part}
+      - {kind: offense, ref: offense.homicide, local_key: homicide_part}
+      - {kind: primitive, ref: primitive.homicide_intent, local_key: homicide_intent, slot: mental}
+    relations:
+      - {relation: relation.causal_nexus, left: robbery_part, right: homicide_part, left_view: event, right_view: event}
+      - {relation: relation.occasion_identity, left: robbery_part, right: homicide_part, left_view: conduct, right_view: conduct}
+  flattened_elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: ground_fact.killing_conduct}
+        - {op: ref, ref: legal_element.robbery_level_violence}
+        - {op: any, args: [{op: ref, ref: legal_element.pecuniary_benefit_acquisition}, {op: ref, ref: legal_element.taking_conduct}]}
+    result: {op: ref, ref: ground_fact.death_of_victim}
+    causation: {op: ref, ref: legal_element.result_causation}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.homicide_intent}
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+
+- id: derived_offense.robbery_causing_intentional_injury
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제337조"}]
+  identity: {name: "강도상해죄", statutory_refs: ["형법 제337조"]}
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  derivation:
+    kind: compose
+    components:
+      - {kind: offense, ref: offense.robbery, local_key: robbery_part}
+      - {kind: offense, ref: offense.injury, local_key: injury_part}
+      - {kind: primitive, ref: primitive.injury_intent, local_key: injury_intent, slot: mental}
+    relations:
+      - {relation: relation.causal_nexus, left: robbery_part, right: injury_part, left_view: event, right_view: event}
+      - {relation: relation.occasion_identity, left: robbery_part, right: injury_part, left_view: conduct, right_view: conduct}
+  flattened_elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: ground_fact.injury_conduct}
+        - {op: ref, ref: legal_element.robbery_level_violence}
+        - {op: any, args: [{op: ref, ref: legal_element.pecuniary_benefit_acquisition}, {op: ref, ref: legal_element.taking_conduct}]}
+    result: {op: ref, ref: legal_element.injury_result}
+    causation: {op: ref, ref: legal_element.result_causation}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.injury_intent}
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+
+- id: derived_offense.robbery_rape
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제339조"}]
+  identity: {name: "강도강간죄", statutory_refs: ["형법 제339조"]}
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  derivation:
+    kind: compose
+    components:
+      - {kind: offense, ref: offense.robbery, local_key: robbery_part}
+      - {kind: offense, ref: offense.rape, local_key: rape_part}
+    relations:
+      - {relation: relation.occasion_identity, left: robbery_part, right: rape_part, left_view: conduct, right_view: conduct}
+  flattened_elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: ground_fact.vaginal_intercourse_conduct}
+        - {op: ref, ref: legal_element.coercive_conduct}
+        - {op: ref, ref: legal_element.robbery_level_violence}
+        - {op: any, args: [{op: ref, ref: legal_element.pecuniary_benefit_acquisition}, {op: ref, ref: legal_element.taking_conduct}]}
+    circumstance:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.coercion_sufficiency_for_rape}
+        - {op: ref, ref: legal_element.directness_of_coercion_by_offender}
+    causation: {op: ref, ref: legal_element.coercion_induced_sexual_act_causation}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+
+- id: derived_offense.special_robbery
+  article151_penalty_threshold:
+    class: fine_or_greater
+    authority_refs: [{authority_basis: statute_text, citation: "형법 제334조"}]
+  identity: {name: "특수강도죄", statutory_refs: ["형법 제334조"]}
+  participation_constraints:
+    necessary_counterpart_offense_refs:
+      - offense.stolen_property_acquisition
+      - offense.stolen_property_custody
+      - offense.stolen_property_transport
+  indirect_principal_capability: {legally_possible: true}
+  derivation:
+    kind: qualify
+    base: offense.robbery
+    qualifier: qualifier.special_robbery_circumstances
+  flattened_elements:
+    object: {op: ref, ref: legal_element.natural_person_victim_status}
+    conduct:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.robbery_level_violence}
+        - {op: any, args: [{op: ref, ref: legal_element.pecuniary_benefit_acquisition}, {op: ref, ref: legal_element.taking_conduct}]}
+    circumstance:
+      op: any
+      args:
+        - {op: ref, ref: legal_element.dangerous_weapon_carriage}
+        - {op: ref, ref: legal_element.joint_commission_by_two_or_more}
+        - {op: ref, ref: legal_element.nighttime_entry}
+    mental:
+      op: all
+      args:
+        - {op: ref, ref: legal_element.intent}
+        - {op: ref, ref: legal_element.unlawful_appropriation_intent}
+
+# ==== completion_policy (10) ====
+
+- id: completion_policy.homicide
+  offense: offense.homicide
+  states:
+    completed:
+      when: {op: ref, ref: ground_fact.death_of_victim}
+      punishable: true
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.death_of_victim}}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      defeated_by_state: [abandoned_attempt]
+      suspends: [result, causation]
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+    abandoned_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.death_of_victim}}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      suspends: [result, causation]
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+    impossible_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.death_of_victim}}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+      punishable: true
+      suspends: [object, result, causation]
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+    preparation:
+      when:
+        op: all
+        args:
+          - {op: any, args: [{op: ref, ref: legal_element.preparatory_conduct}, {op: ref, ref: legal_element.conspiracy_agreement}]}
+          - {op: not, arg: {op: ref, ref: legal_element.commencement_of_execution}}
+      punishable: true
+      defeated_by_state: [completed]
+      suspends: [conduct, result, causation]
+      requires: {op: ref, ref: legal_element.purpose_to_commit_target_offense}
+
+- id: completion_policy.injury
+  offense: offense.injury
+  states:
+    completed:
+      when: {op: ref, ref: legal_element.injury_result}
+      punishable: true
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.injury_result}}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      suspends: [result]
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+    impossible_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.injury_result}}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+      punishable: true
+      suspends: [result]
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+
+- id: completion_policy.quasi_robbery
+  offense: derived_offense.quasi_robbery
+  states:
+    completed:
+      when: {op: ref, ref: legal_element.taking_conduct}
+      punishable: true
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: not, arg: {op: ref, ref: legal_element.taking_conduct}}
+          - {op: ref, ref: legal_element.robbery_level_violence}
+      punishable: true
+      component_suspends:
+        - {local_key: theft_part, offense: offense.theft, slots: [conduct]}
+      relations:
+        - {relation: relation.occasion_identity, left: theft_part, right: violence, disposition: retain}
+      requires: {op: ref, ref: legal_element.robbery_level_violence}
+
+- id: completion_policy.rape
+  offense: offense.rape
+  states:
+    completed:
+      when: {op: ref, ref: ground_fact.vaginal_intercourse_conduct}
+      punishable: true
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.vaginal_intercourse_conduct}}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      defeated_by_state: [abandoned_attempt]
+      suspends: [conduct, causation]
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+    abandoned_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.vaginal_intercourse_conduct}}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      suspends: [conduct, causation]
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+    impossible_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.vaginal_intercourse_conduct}}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+      punishable: true
+      suspends: [object, conduct, causation]
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+    preparation:
+      when:
+        op: all
+        args:
+          - {op: any, args: [{op: ref, ref: legal_element.preparatory_conduct}, {op: ref, ref: legal_element.conspiracy_agreement}]}
+          - {op: not, arg: {op: ref, ref: legal_element.commencement_of_execution}}
+      punishable: true
+      defeated_by_state: [completed]
+      suspends: [conduct, causation]
+      requires: {op: ref, ref: legal_element.purpose_to_commit_target_offense}
+
+- id: completion_policy.robbery
+  offense: offense.robbery
+  states:
+    completed:
+      when:
+        op: any
+        args:
+          - {op: ref, ref: legal_element.taking_conduct}
+          - {op: ref, ref: legal_element.pecuniary_benefit_acquisition}
+      punishable: true
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: any, args: [{op: ref, ref: legal_element.taking_conduct}, {op: ref, ref: legal_element.pecuniary_benefit_acquisition}]}}
+      punishable: true
+      suspends: [conduct]
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+    preparation:
+      when:
+        op: all
+        args:
+          - {op: any, args: [{op: ref, ref: legal_element.preparatory_conduct}, {op: ref, ref: legal_element.conspiracy_agreement}]}
+          - {op: not, arg: {op: ref, ref: legal_element.commencement_of_execution}}
+      punishable: true
+      defeated_by_state: [completed]
+      suspends: [conduct]
+      requires: {op: ref, ref: legal_element.purpose_to_commit_target_offense}
+
+- id: completion_policy.robbery_causing_intentional_homicide
+  offense: derived_offense.robbery_causing_intentional_homicide
+  states:
+    completed:
+      when: {op: ref, ref: ground_fact.death_of_victim}
+      when_component: {local_key: homicide_part, offense: offense.homicide}
+      punishable: true
+      component_suspends:
+        - {local_key: robbery_part, offense: offense.robbery, slots: [object, conduct, mental]}
+      relations:
+        - {relation: relation.causal_nexus, left: robbery_part, right: homicide_part, disposition: retain}
+        - {relation: relation.occasion_identity, left: robbery_part, right: homicide_part, disposition: retain}
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.death_of_victim}}
+      when_component: {local_key: homicide_part, offense: offense.homicide}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      defeated_by_state: [abandoned_attempt]
+      component_suspends:
+        - {local_key: homicide_part, offense: offense.homicide, slots: [result, causation]}
+      relations:
+        - {relation: relation.causal_nexus, left: robbery_part, right: homicide_part, disposition: suspend}
+        - {relation: relation.occasion_identity, left: robbery_part, right: homicide_part, disposition: retain}
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+    abandoned_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.death_of_victim}}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+      when_component: {local_key: homicide_part, offense: offense.homicide}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      component_suspends:
+        - {local_key: homicide_part, offense: offense.homicide, slots: [result, causation]}
+      relations:
+        - {relation: relation.causal_nexus, left: robbery_part, right: homicide_part, disposition: suspend}
+        - {relation: relation.occasion_identity, left: robbery_part, right: homicide_part, disposition: retain}
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+    impossible_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.death_of_victim}}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+      when_component: {local_key: homicide_part, offense: offense.homicide}
+      punishable: true
+      component_suspends:
+        - {local_key: homicide_part, offense: offense.homicide, slots: [object, result, causation]}
+      relations:
+        - {relation: relation.causal_nexus, left: robbery_part, right: homicide_part, disposition: suspend}
+        - {relation: relation.occasion_identity, left: robbery_part, right: homicide_part, disposition: retain}
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+
+- id: completion_policy.robbery_causing_intentional_injury
+  offense: derived_offense.robbery_causing_intentional_injury
+  states:
+    completed:
+      when: {op: ref, ref: legal_element.injury_result}
+      when_component: {local_key: injury_part, offense: offense.injury}
+      punishable: true
+      component_suspends:
+        - {local_key: robbery_part, offense: offense.robbery, slots: [object, conduct, mental]}
+      relations:
+        - {relation: relation.causal_nexus, left: robbery_part, right: injury_part, disposition: retain}
+        - {relation: relation.occasion_identity, left: robbery_part, right: injury_part, disposition: retain}
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.injury_result}}
+      when_component: {local_key: injury_part, offense: offense.injury}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      defeated_by_state: [abandoned_attempt]
+      component_suspends:
+        - {local_key: injury_part, offense: offense.injury, slots: [result, causation]}
+      relations:
+        - {relation: relation.causal_nexus, left: robbery_part, right: injury_part, disposition: suspend}
+        - {relation: relation.occasion_identity, left: robbery_part, right: injury_part, disposition: retain}
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+    abandoned_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.injury_result}}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+      when_component: {local_key: injury_part, offense: offense.injury}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      component_suspends:
+        - {local_key: injury_part, offense: offense.injury, slots: [result, causation]}
+      relations:
+        - {relation: relation.causal_nexus, left: robbery_part, right: injury_part, disposition: suspend}
+        - {relation: relation.occasion_identity, left: robbery_part, right: injury_part, disposition: retain}
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+    impossible_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.injury_result}}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+      when_component: {local_key: injury_part, offense: offense.injury}
+      punishable: true
+      component_suspends:
+        - {local_key: injury_part, offense: offense.injury, slots: [object, result, causation]}
+      relations:
+        - {relation: relation.causal_nexus, left: robbery_part, right: injury_part, disposition: suspend}
+        - {relation: relation.occasion_identity, left: robbery_part, right: injury_part, disposition: retain}
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+
+- id: completion_policy.robbery_rape
+  offense: derived_offense.robbery_rape
+  states:
+    completed:
+      when: {op: ref, ref: ground_fact.vaginal_intercourse_conduct}
+      when_component: {local_key: rape_part, offense: offense.rape}
+      punishable: true
+      component_suspends:
+        - {local_key: robbery_part, offense: offense.robbery, slots: [object, conduct, mental]}
+      relations:
+        - {relation: relation.occasion_identity, left: robbery_part, right: rape_part, disposition: retain}
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: ground_fact.vaginal_intercourse_conduct}}
+      when_component: {local_key: rape_part, offense: offense.rape}
+      punishable: true
+      component_suspends:
+        - {local_key: rape_part, offense: offense.rape, slots: [conduct, causation]}
+      relations:
+        - {relation: relation.occasion_identity, left: robbery_part, right: rape_part, disposition: retain}
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+
+- id: completion_policy.special_robbery
+  offense: derived_offense.special_robbery
+  states:
+    completed:
+      when: {op: ref, ref: legal_element.taking_conduct}
+      punishable: true
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.taking_conduct}}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      defeated_by_state: [abandoned_attempt]
+      suspends: [conduct]
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+    abandoned_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.taking_conduct}}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      suspends: [conduct]
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.voluntary_cessation_or_prevention}
+    impossible_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.taking_conduct}}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+      punishable: true
+      suspends: [object, conduct]
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+    preparation:
+      # 2026-09-14 검수 A1: 예비라는 사실상태. 처벌되는 예비죄의 신원은 preparation_offense가 정한다.
+      when:
+        op: all
+        args:
+          - {op: any, args: [{op: ref, ref: legal_element.preparatory_conduct}, {op: ref, ref: legal_element.conspiracy_agreement}]}
+          - {op: not, arg: {op: ref, ref: legal_element.commencement_of_execution}}
+      punishable: true
+      defeated_by_state: [completed]
+      suspends: [conduct]
+      requires: {op: ref, ref: legal_element.purpose_to_commit_target_offense}
+
+- id: completion_policy.theft
+  offense: offense.theft
+  states:
+    completed:
+      when: {op: ref, ref: legal_element.taking_conduct}
+      punishable: true
+    attempted:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.taking_conduct}}
+      punishable: true
+      blocked_when: {op: ref, ref: legal_element.means_or_object_defect}
+      suspends: [conduct]
+      requires: {op: ref, ref: legal_element.commencement_of_execution}
+    impossible_attempt:
+      when:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: not, arg: {op: ref, ref: legal_element.taking_conduct}}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}
+      punishable: true
+      suspends: [object, conduct]
+      requires:
+        op: all
+        args:
+          - {op: ref, ref: legal_element.commencement_of_execution}
+          - {op: ref, ref: legal_element.means_or_object_defect}
+          - {op: ref, ref: legal_element.dangerousness}

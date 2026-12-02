@@ -1,0 +1,772 @@
+# Shared OpenExempt types and provision-neutral helpers
+
+> Module Definitions
+
+The caller supplies allowable jurisdictions and classified exemption codes. The
+helpers below compute valuations and allocation states from supplied inputs and
+per-code parameters. Statute-specific amounts remain in `StatuteRules.catala_en`.
+
+
+```catala-metadata
+# A mutually exclusive exemption election: federal law or one listed state.
+declaration enumeration Jurisdiction:
+  # Election under Federal exemption law.
+  -- Federal
+  # Election under Arizona exemption law.
+  -- Arizona
+  # Election under Illinois exemption law.
+  -- Illinois
+  # Election under Oregon exemption law.
+  -- Oregon
+  # Election under Pennsylvania exemption law.
+  -- Pennsylvania
+  # Election under Wisconsin exemption law.
+  -- Wisconsin
+
+# Stable IDs E01–E53 for the source citations in `EXEMPTION_CODES.json`.
+declaration enumeration ExemptionCode:
+  # E01: 11 U.S.C. § 522(d)(1)
+  -- E01
+  # E02: 11 U.S.C. § 522(d)(2)
+  -- E02
+  # E03: 11 U.S.C. § 522(d)(3)
+  -- E03
+  # E04: 11 U.S.C. § 522(d)(4)
+  -- E04
+  # E05: 11 U.S.C. § 522(d)(5)
+  -- E05
+  # E06: 11 U.S.C. § 522(d)(6)
+  -- E06
+  # E07: 11 U.S.C. § 522(d)(9)
+  -- E07
+  # E08: Ariz. Rev. Stat. § 33-1101(A)
+  -- E08
+  # E09: Ariz. Rev. Stat. § 33-1101(C)
+  -- E09
+  # E10: Ariz. Rev. Stat. § 33-1123
+  -- E10
+  # E11: Ariz. Rev. Stat. § 33-1125(1)
+  -- E11
+  # E12: Ariz. Rev. Stat. § 33-1125(2)
+  -- E12
+  # E13: Ariz. Rev. Stat. § 33-1125(3)
+  -- E13
+  # E14: Ariz. Rev. Stat. § 33-1125(4)
+  -- E14
+  # E15: Ariz. Rev. Stat. § 33-1125(5)
+  -- E15
+  # E16: Ariz. Rev. Stat. § 33-1125(6)
+  -- E16
+  # E17: Ariz. Rev. Stat. § 33-1125(8)
+  -- E17
+  # E18: Ariz. Rev. Stat. § 33-1125(9)
+  -- E18
+  # E19: Ariz. Rev. Stat. § 33-1125(10)
+  -- E19
+  # E20: Ariz. Rev. Stat. § 33-1125(11)
+  -- E20
+  # E21: Ariz. Rev. Stat. § 33-1126(A)(9)
+  -- E21
+  # E22: Ariz. Rev. Stat. § 33-1130(1)
+  -- E22
+  # E23: Ariz. Rev. Stat. § 33-1130(2)
+  -- E23
+  # E24: 735 Ill. Comp. Stat. 5/12-901
+  -- E24
+  # E25: 735 Ill. Comp. Stat. 5/12-906
+  -- E25
+  # E26: 735 Ill. Comp. Stat. 5/12-1001(a)
+  -- E26
+  # E27: 735 Ill. Comp. Stat. 5/12-1001(b)
+  -- E27
+  # E28: 735 Ill. Comp. Stat. 5/12-1001(c)
+  -- E28
+  # E29: 735 Ill. Comp. Stat. 5/12-1001(d)
+  -- E29
+  # E30: 735 Ill. Comp. Stat. 5/12-1001(e)
+  -- E30
+  # E31: Or. Rev. Stat. § 18.345(1)(a)
+  -- E31
+  # E32: Or. Rev. Stat. § 18.345(1)(b)
+  -- E32
+  # E33: Or. Rev. Stat. § 18.345(1)(c)
+  -- E33
+  # E34: Or. Rev. Stat. § 18.345(1)(d)
+  -- E34
+  # E35: Or. Rev. Stat. § 18.345(1)(e)
+  -- E35
+  # E36: Or. Rev. Stat. § 18.345(1)(f)
+  -- E36
+  # E37: Or. Rev. Stat. § 18.345(1)(h)
+  -- E37
+  # E38: Or. Rev. Stat. § 18.345(1)(p)
+  -- E38
+  # E39: Or. Rev. Stat. § 18.362
+  -- E39
+  # E40: Or. Rev. Stat. § 18.395(1)
+  -- E40
+  # E41: Or. Rev. Stat. § 18.395(2)
+  -- E41
+  # E42: 42 Pa. Cons. Stat. § 8123
+  -- E42
+  # E43: 42 Pa. Cons. Stat. § 8124(a)(1)
+  -- E43
+  # E44: 42 Pa. Cons. Stat. § 8124(a)(2)
+  -- E44
+  # E45: 42 Pa. Cons. Stat. § 8124(a)(3)
+  -- E45
+  # E46: 42 Pa. Cons. Stat. § 8124(a)(4)
+  -- E46
+  # E47: Wis. Stat. § 815.18(3)(a)
+  -- E47
+  # E48: Wis. Stat. § 815.18(3)(b)(1)
+  -- E48
+  # E49: Wis. Stat. § 815.18(3)(b)(2)
+  -- E49
+  # E50: Wis. Stat. § 815.18(3)(d)
+  -- E50
+  # E51: Wis. Stat. § 815.18(3)(g)
+  -- E51
+  # E52: Wis. Stat. § 815.18(3)(k)
+  -- E52
+  # E53: Wis. Stat. § 815.20(1)
+  -- E53
+
+# One indexed asset with its dollar value and caller-supplied applicable exemption codes.
+declaration structure Asset:
+  # EC classification supplied by the caller.
+  data applicable_codes content list of ExemptionCode
+  # Stable index identifying this asset in outputs.
+  data asset_index content integer
+  # Dollar value of this asset before exemptions.
+  data value content money
+
+# Case facts for EV, NA, and OE; each allowed jurisdiction is evaluated separately.
+declaration structure ExemptionInputs:
+  # Ordered AE choices supplied by the caller.
+  data allowed_jurisdictions content list of Jurisdiction
+  # Whether joint-debtor limits apply.
+  data joint_debtor content boolean
+  # Assets of the estate to value and allocate.
+  data assets content list of Asset
+
+# Maximum claim value for one asset and one exemption, calculated independently.
+declaration structure Valuation:
+  # Index of the valued asset.
+  data asset_index content integer
+  # Eligible code used for this hypothetical valuation.
+  data exemption content ExemptionCode
+  # Maximum amount claimable independently for this pair.
+  data claim_value content money
+
+# Minimum estate value left non-exempt under one jurisdiction.
+declaration structure JurisdictionValue:
+  # Election evaluated.
+  data jurisdiction content Jurisdiction
+  # Minimum total value left unprotected.
+  data non_exempt_value content money
+
+# One allocated claim amount against an asset under an exemption.
+declaration structure Claim:
+  # Index of the claimed asset.
+  data asset_index content integer
+  # Code used for this claim.
+  data exemption content ExemptionCode
+  # Amount protected by this claim.
+  data claim_value content money
+
+# Selected jurisdiction, its claim schedule, and total non-exempt value.
+declaration structure OptimalPlan:
+  # Election with the lowest non-exempt total.
+  data jurisdiction content Jurisdiction
+  # Allocation schedule for the selected election.
+  data claims content list of Claim
+  # Total value remaining unprotected.
+  data non_exempt_value content money
+
+# Parameters for one code and debtor status: caps, counts, fallback, and exclusion.
+declaration structure ExemptionRule:
+  # Aggregate base amount; zero when unlimited is true.
+  data limit content money
+  # Whether the base exemption has no aggregate monetary cap.
+  data unlimited content boolean
+  # Maximum item claims; -1 means no item-count cap.
+  data item_count content integer
+  # Maximum amount per claim when item_count is nonnegative.
+  data item_cap content money
+  # Additional per-item monetary cap when enabled.
+  data per_item_cap content money
+  # Whether per_item_cap applies.
+  data has_per_item_cap content boolean
+  # Code whose unused balance may supplement this exemption.
+  data fallback_source content ExemptionCode
+  # Whether fallback_source may be used.
+  data has_fallback content boolean
+  # Maximum supplemental amount from the fallback source.
+  data fallback_limit content money
+  # Code that cannot be claimed together with this one.
+  data mutual_exclusion content ExemptionCode
+  # Whether mutual_exclusion applies.
+  data has_mutual_exclusion content boolean
+
+```
+
+## Allocation state and helper signatures
+
+The records and helper signatures below are internal representations.
+
+```catala-metadata
+# Jurisdiction to which the source citation for this code belongs.
+declaration code_jurisdiction content Jurisdiction
+  depends on code content ExemptionCode
+
+# Complete parameter table, built once for a selected debtor status.
+declaration structure CodeRules:
+  # Parameters for exemption E01 from StatuteRules.
+  data e01 content ExemptionRule
+  # Parameters for exemption E02 from StatuteRules.
+  data e02 content ExemptionRule
+  # Parameters for exemption E03 from StatuteRules.
+  data e03 content ExemptionRule
+  # Parameters for exemption E04 from StatuteRules.
+  data e04 content ExemptionRule
+  # Parameters for exemption E05 from StatuteRules.
+  data e05 content ExemptionRule
+  # Parameters for exemption E06 from StatuteRules.
+  data e06 content ExemptionRule
+  # Parameters for exemption E07 from StatuteRules.
+  data e07 content ExemptionRule
+  # Parameters for exemption E08 from StatuteRules.
+  data e08 content ExemptionRule
+  # Parameters for exemption E09 from StatuteRules.
+  data e09 content ExemptionRule
+  # Parameters for exemption E10 from StatuteRules.
+  data e10 content ExemptionRule
+  # Parameters for exemption E11 from StatuteRules.
+  data e11 content ExemptionRule
+  # Parameters for exemption E12 from StatuteRules.
+  data e12 content ExemptionRule
+  # Parameters for exemption E13 from StatuteRules.
+  data e13 content ExemptionRule
+  # Parameters for exemption E14 from StatuteRules.
+  data e14 content ExemptionRule
+  # Parameters for exemption E15 from StatuteRules.
+  data e15 content ExemptionRule
+  # Parameters for exemption E16 from StatuteRules.
+  data e16 content ExemptionRule
+  # Parameters for exemption E17 from StatuteRules.
+  data e17 content ExemptionRule
+  # Parameters for exemption E18 from StatuteRules.
+  data e18 content ExemptionRule
+  # Parameters for exemption E19 from StatuteRules.
+  data e19 content ExemptionRule
+  # Parameters for exemption E20 from StatuteRules.
+  data e20 content ExemptionRule
+  # Parameters for exemption E21 from StatuteRules.
+  data e21 content ExemptionRule
+  # Parameters for exemption E22 from StatuteRules.
+  data e22 content ExemptionRule
+  # Parameters for exemption E23 from StatuteRules.
+  data e23 content ExemptionRule
+  # Parameters for exemption E24 from StatuteRules.
+  data e24 content ExemptionRule
+  # Parameters for exemption E25 from StatuteRules.
+  data e25 content ExemptionRule
+  # Parameters for exemption E26 from StatuteRules.
+  data e26 content ExemptionRule
+  # Parameters for exemption E27 from StatuteRules.
+  data e27 content ExemptionRule
+  # Parameters for exemption E28 from StatuteRules.
+  data e28 content ExemptionRule
+  # Parameters for exemption E29 from StatuteRules.
+  data e29 content ExemptionRule
+  # Parameters for exemption E30 from StatuteRules.
+  data e30 content ExemptionRule
+  # Parameters for exemption E31 from StatuteRules.
+  data e31 content ExemptionRule
+  # Parameters for exemption E32 from StatuteRules.
+  data e32 content ExemptionRule
+  # Parameters for exemption E33 from StatuteRules.
+  data e33 content ExemptionRule
+  # Parameters for exemption E34 from StatuteRules.
+  data e34 content ExemptionRule
+  # Parameters for exemption E35 from StatuteRules.
+  data e35 content ExemptionRule
+  # Parameters for exemption E36 from StatuteRules.
+  data e36 content ExemptionRule
+  # Parameters for exemption E37 from StatuteRules.
+  data e37 content ExemptionRule
+  # Parameters for exemption E38 from StatuteRules.
+  data e38 content ExemptionRule
+  # Parameters for exemption E39 from StatuteRules.
+  data e39 content ExemptionRule
+  # Parameters for exemption E40 from StatuteRules.
+  data e40 content ExemptionRule
+  # Parameters for exemption E41 from StatuteRules.
+  data e41 content ExemptionRule
+  # Parameters for exemption E42 from StatuteRules.
+  data e42 content ExemptionRule
+  # Parameters for exemption E43 from StatuteRules.
+  data e43 content ExemptionRule
+  # Parameters for exemption E44 from StatuteRules.
+  data e44 content ExemptionRule
+  # Parameters for exemption E45 from StatuteRules.
+  data e45 content ExemptionRule
+  # Parameters for exemption E46 from StatuteRules.
+  data e46 content ExemptionRule
+  # Parameters for exemption E47 from StatuteRules.
+  data e47 content ExemptionRule
+  # Parameters for exemption E48 from StatuteRules.
+  data e48 content ExemptionRule
+  # Parameters for exemption E49 from StatuteRules.
+  data e49 content ExemptionRule
+  # Parameters for exemption E50 from StatuteRules.
+  data e50 content ExemptionRule
+  # Parameters for exemption E51 from StatuteRules.
+  data e51 content ExemptionRule
+  # Parameters for exemption E52 from StatuteRules.
+  data e52 content ExemptionRule
+  # Parameters for exemption E53 from StatuteRules.
+  data e53 content ExemptionRule
+
+# One claim plus bookkeeping for base and fallback usage.
+declaration structure Allocation:
+  # Asset receiving this claim.
+  data asset_index content integer
+  # Code claimed against the asset.
+  data exemption content ExemptionCode
+  # Total protected amount from base and fallback.
+  data claim_value content money
+  # Amount charged to this code's own limit.
+  data base_used content money
+  # Amount charged to the source code's limit.
+  data fallback_used content money
+  # Code supplying the fallback amount.
+  data fallback_source content ExemptionCode
+
+# Complete allocation prefix and its accumulated non-exempt value.
+declaration structure SearchState:
+  # Claims made for all processed assets.
+  data allocations content list of Allocation
+  # Unprotected value among processed assets.
+  data non_exempt content money
+
+# A candidate allocation while processing one asset.
+declaration structure AssetPartial:
+  # Claims made so far, including this asset.
+  data allocations content list of Allocation
+  # Unprotected value of earlier assets.
+  data non_exempt content money
+  # Value of this asset not yet claimed.
+  data remaining content money
+  # Index of the asset currently processed.
+  data asset_index content integer
+
+# Best search state for one jurisdiction.
+declaration structure JurisdictionSolution:
+  # Election evaluated by this solution.
+  data jurisdiction content Jurisdiction
+  # Allocation and unprotected total for that election.
+  data candidate_state content SearchState
+
+# Select this code's supplied statute parameter record.
+declaration rule_for content ExemptionRule
+  depends on code content ExemptionCode, rules content CodeRules
+
+# Total own and borrowed claims charged to this code's aggregate limit.
+declaration used_limit content money
+  depends on allocations content list of Allocation, code content ExemptionCode
+
+# Total fallback charged by claims under this code.
+declaration used_fallback content money
+  depends on allocations content list of Allocation, code content ExemptionCode
+
+# Try one claim and return the resulting asset allocation state.
+declaration claim_step content AssetPartial
+  depends on partial content AssetPartial,
+             code content ExemptionCode,
+             joint content boolean,
+             rules content CodeRules
+
+# Eligible codes for this asset and election, with extra item-claim turns.
+declaration candidate_codes content list of ExemptionCode
+  depends on asset content Asset,
+             jurisdiction content Jurisdiction,
+             joint content boolean,
+             rules content CodeRules
+
+# Remove duplicate intermediate states before the next search step.
+declaration unique_partials content list of AssetPartial
+  depends on candidates content list of AssetPartial
+
+# Enumerate possible claims for one asset from a prior state.
+declaration advance_asset content list of SearchState
+  depends on candidate_state content SearchState,
+             asset content Asset,
+             jurisdiction content Jurisdiction,
+             joint content boolean,
+             rules content CodeRules
+
+# Choose the lowest non-exempt allocation for one election.
+declaration best_for_jurisdiction content SearchState
+  depends on facts content ExemptionInputs,
+             jurisdiction content Jurisdiction,
+             rules content CodeRules
+
+# Choose the election with the lowest non-exempt allocation.
+declaration best_overall content JurisdictionSolution
+  depends on facts content ExemptionInputs,
+             rules content CodeRules
+```
+
+### code_jurisdiction
+
+The jurisdiction for each exemption code comes from the `jurisdiction` field of the source [statute records](../../raw_without_definitions/openexempt/upstream/data/statutes/) and the citation-to-code mapping in [EXEMPTION_CODES.json](EXEMPTION_CODES.json). No single natural-language passage specifies this entire lookup table.
+
+```catala
+declaration code_jurisdiction content Jurisdiction
+  depends on code content ExemptionCode
+  equals match code with pattern
+    -- ExemptionCode.E08: Jurisdiction.Arizona
+    -- ExemptionCode.E09: Jurisdiction.Arizona
+    -- ExemptionCode.E10: Jurisdiction.Arizona
+    -- ExemptionCode.E11: Jurisdiction.Arizona
+    -- ExemptionCode.E12: Jurisdiction.Arizona
+    -- ExemptionCode.E13: Jurisdiction.Arizona
+    -- ExemptionCode.E14: Jurisdiction.Arizona
+    -- ExemptionCode.E15: Jurisdiction.Arizona
+    -- ExemptionCode.E16: Jurisdiction.Arizona
+    -- ExemptionCode.E17: Jurisdiction.Arizona
+    -- ExemptionCode.E18: Jurisdiction.Arizona
+    -- ExemptionCode.E19: Jurisdiction.Arizona
+    -- ExemptionCode.E20: Jurisdiction.Arizona
+    -- ExemptionCode.E21: Jurisdiction.Arizona
+    -- ExemptionCode.E22: Jurisdiction.Arizona
+    -- ExemptionCode.E23: Jurisdiction.Arizona
+    -- ExemptionCode.E01: Jurisdiction.Federal
+    -- ExemptionCode.E02: Jurisdiction.Federal
+    -- ExemptionCode.E03: Jurisdiction.Federal
+    -- ExemptionCode.E04: Jurisdiction.Federal
+    -- ExemptionCode.E05: Jurisdiction.Federal
+    -- ExemptionCode.E06: Jurisdiction.Federal
+    -- ExemptionCode.E07: Jurisdiction.Federal
+    -- ExemptionCode.E24: Jurisdiction.Illinois
+    -- ExemptionCode.E25: Jurisdiction.Illinois
+    -- ExemptionCode.E26: Jurisdiction.Illinois
+    -- ExemptionCode.E27: Jurisdiction.Illinois
+    -- ExemptionCode.E28: Jurisdiction.Illinois
+    -- ExemptionCode.E29: Jurisdiction.Illinois
+    -- ExemptionCode.E30: Jurisdiction.Illinois
+    -- ExemptionCode.E31: Jurisdiction.Oregon
+    -- ExemptionCode.E32: Jurisdiction.Oregon
+    -- ExemptionCode.E33: Jurisdiction.Oregon
+    -- ExemptionCode.E34: Jurisdiction.Oregon
+    -- ExemptionCode.E35: Jurisdiction.Oregon
+    -- ExemptionCode.E36: Jurisdiction.Oregon
+    -- ExemptionCode.E37: Jurisdiction.Oregon
+    -- ExemptionCode.E38: Jurisdiction.Oregon
+    -- ExemptionCode.E39: Jurisdiction.Oregon
+    -- ExemptionCode.E40: Jurisdiction.Oregon
+    -- ExemptionCode.E41: Jurisdiction.Oregon
+    -- ExemptionCode.E42: Jurisdiction.Pennsylvania
+    -- ExemptionCode.E43: Jurisdiction.Pennsylvania
+    -- ExemptionCode.E44: Jurisdiction.Pennsylvania
+    -- ExemptionCode.E45: Jurisdiction.Pennsylvania
+    -- ExemptionCode.E46: Jurisdiction.Pennsylvania
+    -- ExemptionCode.E47: Jurisdiction.Wisconsin
+    -- ExemptionCode.E48: Jurisdiction.Wisconsin
+    -- ExemptionCode.E49: Jurisdiction.Wisconsin
+    -- ExemptionCode.E50: Jurisdiction.Wisconsin
+    -- ExemptionCode.E51: Jurisdiction.Wisconsin
+    -- ExemptionCode.E52: Jurisdiction.Wisconsin
+    -- ExemptionCode.E53: Jurisdiction.Wisconsin
+```
+
+### lesser_money
+
+Implementation helper for taking the smaller money amount. The source statutes express individual caps, but contain no text defining this helper.
+
+```catala
+declaration lesser_money content money
+  depends on one content money, two content money
+  equals if one < two then one else two
+```
+
+### rule_for
+
+Selects the supplied parameter record for one exemption code. This is an internal lookup over rules provided by `Rules`; no separate source passage defines the lookup.
+
+```catala
+declaration rule_for content ExemptionRule
+  depends on code content ExemptionCode, rules content CodeRules
+  equals match code with pattern
+    -- ExemptionCode.E01: rules.e01
+    -- ExemptionCode.E02: rules.e02
+    -- ExemptionCode.E03: rules.e03
+    -- ExemptionCode.E04: rules.e04
+    -- ExemptionCode.E05: rules.e05
+    -- ExemptionCode.E06: rules.e06
+    -- ExemptionCode.E07: rules.e07
+    -- ExemptionCode.E08: rules.e08
+    -- ExemptionCode.E09: rules.e09
+    -- ExemptionCode.E10: rules.e10
+    -- ExemptionCode.E11: rules.e11
+    -- ExemptionCode.E12: rules.e12
+    -- ExemptionCode.E13: rules.e13
+    -- ExemptionCode.E14: rules.e14
+    -- ExemptionCode.E15: rules.e15
+    -- ExemptionCode.E16: rules.e16
+    -- ExemptionCode.E17: rules.e17
+    -- ExemptionCode.E18: rules.e18
+    -- ExemptionCode.E19: rules.e19
+    -- ExemptionCode.E20: rules.e20
+    -- ExemptionCode.E21: rules.e21
+    -- ExemptionCode.E22: rules.e22
+    -- ExemptionCode.E23: rules.e23
+    -- ExemptionCode.E24: rules.e24
+    -- ExemptionCode.E25: rules.e25
+    -- ExemptionCode.E26: rules.e26
+    -- ExemptionCode.E27: rules.e27
+    -- ExemptionCode.E28: rules.e28
+    -- ExemptionCode.E29: rules.e29
+    -- ExemptionCode.E30: rules.e30
+    -- ExemptionCode.E31: rules.e31
+    -- ExemptionCode.E32: rules.e32
+    -- ExemptionCode.E33: rules.e33
+    -- ExemptionCode.E34: rules.e34
+    -- ExemptionCode.E35: rules.e35
+    -- ExemptionCode.E36: rules.e36
+    -- ExemptionCode.E37: rules.e37
+    -- ExemptionCode.E38: rules.e38
+    -- ExemptionCode.E39: rules.e39
+    -- ExemptionCode.E40: rules.e40
+    -- ExemptionCode.E41: rules.e41
+    -- ExemptionCode.E42: rules.e42
+    -- ExemptionCode.E43: rules.e43
+    -- ExemptionCode.E44: rules.e44
+    -- ExemptionCode.E45: rules.e45
+    -- ExemptionCode.E46: rules.e46
+    -- ExemptionCode.E47: rules.e47
+    -- ExemptionCode.E48: rules.e48
+    -- ExemptionCode.E49: rules.e49
+    -- ExemptionCode.E50: rules.e50
+    -- ExemptionCode.E51: rules.e51
+    -- ExemptionCode.E52: rules.e52
+    -- ExemptionCode.E53: rules.e53
+```
+
+### nonnegative_money
+
+Implementation helper that clamps a remaining balance at zero. No separate natural-language source defines it; it encodes the nonnegative balances used by the upstream [solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py).
+
+```catala
+declaration nonnegative_money content money
+  depends on amount content money
+  equals if amount > $0 then amount else $0
+```
+
+### used_limit
+
+Tracks claims against an exemption's aggregate limit, including fallback claims drawn from it. This reconstructs the upstream [solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py)'s `unclaimed_exemptions` balance. No source prose defines this particular list reduction.
+
+```catala
+declaration used_limit content money
+  depends on allocations content list of Allocation, code content ExemptionCode
+  equals combine all allocation among allocations
+    in amount initially $0
+    with amount
+      + (if allocation.exemption = code then allocation.base_used else $0)
+      + (if allocation.fallback_source = code then allocation.fallback_used else $0)
+```
+
+### used_fallback
+
+Tracks how much of a fallback allowance has been used. This reconstructs `remaining_fallback_relationships` in the upstream [solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py). No source prose defines this particular list reduction.
+
+```catala
+declaration used_fallback content money
+  depends on allocations content list of Allocation, code content ExemptionCode
+  equals combine all allocation among allocations
+    in amount initially $0
+    with amount + (if allocation.exemption = code then allocation.fallback_used else $0)
+```
+
+### claim_step
+
+The upstream solver's `allocate_claim_amount`, `_process_claim`, and `claim_exemption` in [solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py) describe the operational sequence: check exclusion and item counts, cap one claim, use the base balance, then try a fallback. The underlying limits and relationships are per-code rules in [StatuteRules.catala_en](StatuteRules.catala_en): § 522(d)(3) states a per-item and aggregate cap; § 522(d)(5) permits use of the *unused* part of § 522(d)(1); and Arizona § 33-1101(C) allows only one homestead exemption at a time. There is no original natural-language passage that defines this full Catala state transition.
+
+```catala
+declaration claim_step content AssetPartial
+  depends on partial content AssetPartial,
+             code content ExemptionCode,
+             joint content boolean,
+             rules content CodeRules
+  equals
+    let exemption_rule equals rule_for of code, rules in
+    let count_used equals number of
+      (list of allocation among partial.allocations
+        such that allocation.exemption = code) in
+    let already_claimed_on_asset equals
+      exists allocation among partial.allocations
+        such that allocation.exemption = code
+          and allocation.asset_index = partial.asset_index in
+    let excluded equals exemption_rule.has_mutual_exclusion and
+      (exists allocation among partial.allocations
+        such that allocation.exemption = exemption_rule.mutual_exclusion) in
+    if partial.remaining <= $0 or excluded
+      or (exemption_rule.item_count < 0 and already_claimed_on_asset)
+      or (exemption_rule.item_count >= 0 and count_used >= exemption_rule.item_count)
+    then partial
+    else
+      let item_cap equals
+        if exemption_rule.item_count >= 0
+        then lesser_money of partial.remaining, exemption_rule.item_cap
+        else partial.remaining in
+      let desired equals
+        if exemption_rule.has_per_item_cap
+        then lesser_money of item_cap, exemption_rule.per_item_cap
+        else item_cap in
+      let base_available equals
+        if exemption_rule.unlimited then desired
+        else nonnegative_money of
+          (exemption_rule.limit - (used_limit of partial.allocations, code)) in
+      let base_claim equals lesser_money of desired, base_available in
+      let source_rule equals rule_for of exemption_rule.fallback_source, rules in
+      let fallback_available equals
+        lesser_money of
+          (nonnegative_money of
+            (exemption_rule.fallback_limit - (used_fallback of partial.allocations, code))),
+          (nonnegative_money of
+            (source_rule.limit - (used_limit of partial.allocations, exemption_rule.fallback_source))) in
+      let fallback_claim equals
+        if exemption_rule.has_fallback then
+          lesser_money of (desired - base_claim), fallback_available
+        else $0 in
+      let total_claim equals base_claim + fallback_claim in
+      if total_claim <= $0 then partial else
+        AssetPartial {
+          -- allocations: partial.allocations ++ [Allocation {
+            -- asset_index: partial.asset_index
+            -- exemption: code
+            -- claim_value: total_claim
+            -- base_used: base_claim
+            -- fallback_used: fallback_claim
+            -- fallback_source: exemption_rule.fallback_source }]
+          -- non_exempt: partial.non_exempt
+          -- remaining: partial.remaining - total_claim
+          -- asset_index: partial.asset_index }
+```
+
+### candidate_codes
+
+The upstream solver filters applicable citations to the chosen jurisdiction (`solve_case_for_jurisdiction`) and may reuse an item claim on an asset ([solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py), recursive search). Duplicating a code when `item_count = 2` is a Catala search device; no original natural-language text specifies that duplication.
+
+```catala
+declaration candidate_codes content list of ExemptionCode
+  depends on asset content Asset,
+             jurisdiction content Jurisdiction,
+             joint content boolean,
+             rules content CodeRules
+  equals combine all code among
+    (list of candidate among asset.applicable_codes
+      such that (code_jurisdiction of candidate) = jurisdiction)
+    in codes initially []
+    with codes ++
+      (if (rule_for of code, rules).item_count = 2
+       then [code; code] else [code])
+```
+
+### unique_partials
+
+Deduplicates identical intermediate search states. This is a Catala optimization; no matching natural-language description or upstream solver comment was found.
+
+```catala
+declaration unique_partials content list of AssetPartial
+  depends on candidates content list of AssetPartial
+  equals combine all candidate among candidates
+    in unique_candidates initially []
+    with if exists prior among unique_candidates such that prior = candidate
+      then unique_candidates else unique_candidates ++ [candidate]
+```
+
+### advance_asset
+
+The NA [task instructions](../../raw_without_definitions/openexempt/upstream/data/instructions.json) (task 4) require applying all applicable exemptions to minimize the non-exempt total. The upstream [solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py) (`recursive_optimal_exemption_search`) says to try every permutation, including no claim. This Catala state enumeration is an implementation of that search, not a verbatim prose rule.
+
+```catala
+declaration advance_asset content list of SearchState
+  depends on candidate_state content SearchState,
+             asset content Asset,
+             jurisdiction content Jurisdiction,
+             joint content boolean,
+             rules content CodeRules
+  equals
+    let available_codes equals candidate_codes of asset, jurisdiction, joint, rules in
+    let partials equals
+      combine all stage_code among available_codes
+        in current initially [AssetPartial {
+          -- allocations: candidate_state.allocations
+          -- non_exempt: candidate_state.non_exempt
+          -- remaining: asset.value
+          -- asset_index: asset.asset_index }]
+        with unique_partials of (combine all partial among current
+          in next initially []
+          with
+            next ++ [partial] ++
+              (combine all code among available_codes
+                in choices initially []
+                with let claimed equals claim_step of partial, code, joint, rules in
+                  choices ++ (if claimed.remaining < partial.remaining
+                    then [claimed] else []))) in
+    map each partial among partials to SearchState {
+      -- allocations: partial.allocations
+      -- non_exempt: partial.non_exempt + partial.remaining }
+```
+
+### best_for_jurisdiction
+
+The NA [task instructions](../../raw_without_definitions/openexempt/upstream/data/instructions.json) (task 4) and [README, OpenExempt Tasks](../../raw_without_definitions/openexempt/upstream/README.md#openexempt-tasks) require the minimum non-exempt value for each allowable jurisdiction. The upstream [solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py) (`solve_case_for_jurisdiction`) performs the corresponding search. The finite initial sentinel and tie behavior are Catala implementation choices without a natural-language source.
+
+```catala
+declaration best_for_jurisdiction content SearchState
+  depends on facts content ExemptionInputs,
+             jurisdiction content Jurisdiction,
+             rules content CodeRules
+  equals
+    let states equals
+      combine all asset among facts.assets
+        in current initially [SearchState {
+          -- allocations: []
+          -- non_exempt: $0 }]
+        with combine all candidate_state among current
+          in next initially []
+          with next ++ (advance_asset of candidate_state, asset, jurisdiction, facts.joint_debtor, rules) in
+    combine all candidate_state among states
+      in best initially SearchState {
+        -- allocations: []
+        -- non_exempt: $999,999,999,999.00 }
+      with if candidate_state.non_exempt < best.non_exempt then candidate_state else best
+```
+
+### best_overall
+
+The OE [task instructions](../../raw_without_definitions/openexempt/upstream/data/instructions.json) (task 5) require the jurisdiction with the best outcome. The upstream [solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py) (`solve_optimal_exemptions`) selects the minimum across jurisdictions. The finite initial sentinel and first-winner tie behavior are Catala implementation choices without a natural-language source.
+
+```catala
+declaration best_overall content JurisdictionSolution
+  depends on facts content ExemptionInputs,
+             rules content CodeRules
+  equals combine all jurisdiction among facts.allowed_jurisdictions
+    in best initially JurisdictionSolution {
+      -- jurisdiction: Jurisdiction.Federal
+      -- candidate_state: SearchState {
+        -- allocations: []
+        -- non_exempt: $999,999,999,999.00 } }
+    with
+      let candidate equals best_for_jurisdiction of facts, jurisdiction, rules in
+      if candidate.non_exempt < best.candidate_state.non_exempt
+      then JurisdictionSolution {
+        -- jurisdiction: jurisdiction
+        -- candidate_state: candidate }
+      else best
+```

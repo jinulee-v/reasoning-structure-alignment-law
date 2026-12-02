@@ -1,0 +1,1260 @@
+# OpenExempt provisions and formalized parameters
+
+> Module StatuteRules
+> Using Definitions as D
+
+```catala-metadata
+# Source paragraphs are copied from the pinned OpenExempt descriptions.
+# Adjacent rules formalize structured amounts, item counts, per-item caps,
+# fallbacks, and mutual exclusions. Candidate codes remain input facts.
+declaration rule_of content D.ExemptionRule
+  depends on code content D.ExemptionCode, joint content boolean
+
+declaration independent_claim content money
+  depends on code content D.ExemptionCode,
+             joint content boolean,
+             asset_value content money
+```
+
+```catala
+declaration lesser_money content money
+  depends on one content money, two content money
+  equals if one < two then one else two
+```
+
+## E08 — Ariz. Rev. Stat. § 33-1101(A)
+
+Homestead exemptions. Any person the age of eighteen or over, married or single, may hold as a homestead exempt from attachment, execution and forced sale, not exceeding $400,000 in value, any one of the following: The person's interest in real property in one compact body upon which exists a dwelling house in which the person resides; The person's interest in one condominium or cooperative in which the person resides; A mobile home in which the person resides; A mobile home in which the person resides plus the land upon which that mobile home is located.
+
+```catala
+# Translated fields for E08: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e08 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $400,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $400,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E08 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E09 -- has_mutual_exclusion: true }) else (D.ExemptionRule { -- limit: $400,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $400,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E08 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E09 -- has_mutual_exclusion: true })
+
+declaration independent_e08 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $400,000.00) else (lesser_money of asset_value, $400,000.00)
+```
+
+## Ariz. Rev. Stat. § 33-1101(B)
+
+Only one homestead exemption may be held by a married couple or a single person under this section. The value as specified in this section refers to the equity of a single person or married couple. If a married couple lived together in a dwelling house, a condominium or cooperative, a mobile home or a mobile home plus land on which the mobile home is located and are then divorced, the total exemption allowed for that residence to either or both persons shall not exceed $400,000 in value.
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E09 — Ariz. Rev. Stat. § 33-1101(C)
+
+The homestead exemption, not exceeding the value provided for in subsection A, automatically attaches to the person's interest in identifiable cash proceeds from the voluntary or involuntary sale of the property. The homestead exemption in identifiable cash proceeds continues for eighteen months after the date of the sale of the property or until the person establishes a new homestead with the proceeds, whichever period is shorter. Only one homestead exemption at a time may be held by a person under this section.
+
+```catala
+# Translated fields for E09: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e09 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $400,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $400,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E09 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E08 -- has_mutual_exclusion: true }) else (D.ExemptionRule { -- limit: $400,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $400,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E09 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E08 -- has_mutual_exclusion: true })
+
+declaration independent_e09 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $400,000.00) else (lesser_money of asset_value, $400,000.00)
+```
+
+## Ariz. Rev. Stat. § 33-1121
+
+Availability of exemptions. In the case of married persons, each spouse is entitled to the exemptions provided in this article, which may be combined with the other spouse's exemption in the same property or taken in different exempt property.
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E10 — Ariz. Rev. Stat. § 33-1123
+
+Household furniture, furnishings and appliances. Household furniture and furnishings, household goods, including consumer electronic devices, and household appliances personally used by the debtor or a dependent of the debtor and not otherwise specifically prescribed in this chapter are exempt from process provided their aggregate fair market value does not exceed $15,000.
+
+```catala
+# Translated fields for E10: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e10 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $30,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E10 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E10 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $15,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E10 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E10 -- has_mutual_exclusion: false })
+
+declaration independent_e10 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $30,000.00) else (lesser_money of asset_value, $15,000.00)
+```
+
+## Ariz. Rev. Stat. § 33-1125
+
+Personal items. The following property of a debtor used primarily for personal, family or household purposes is exempt from process:
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E11 — Ariz. Rev. Stat. § 33-1125(1)
+
+All wearing apparel of not more than a fair market value of five hundred dollars.
+
+```catala
+# Translated fields for E11: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e11 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $1,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E11 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E11 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $500.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E11 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E11 -- has_mutual_exclusion: false })
+
+declaration independent_e11 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $1,000.00) else (lesser_money of asset_value, $500.00)
+```
+
+## E12 — Ariz. Rev. Stat. § 33-1125(2)
+
+All musical instruments provided for the debtor's individual or family use of not more than an aggregate fair market value of four hundred dollars.
+
+```catala
+# Translated fields for E12: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e12 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $800.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E12 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E12 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $400.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E12 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E12 -- has_mutual_exclusion: false })
+
+declaration independent_e12 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $800.00) else (lesser_money of asset_value, $400.00)
+```
+
+## E13 — Ariz. Rev. Stat. § 33-1125(3)
+
+Horses, milk cows and poultry of not more than an aggregate fair market value of one thousand dollars.
+
+```catala
+# Translated fields for E13: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e13 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $2,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E13 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E13 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $1,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E13 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E13 -- has_mutual_exclusion: false })
+
+declaration independent_e13 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $2,000.00) else (lesser_money of asset_value, $1,000.00)
+```
+
+## E14 — Ariz. Rev. Stat. § 33-1125(4)
+
+All engagement and wedding rings of not more than an aggregate fair market value of two thousand dollars.
+
+```catala
+# Translated fields for E14: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e14 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $4,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E14 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E14 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $2,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E14 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E14 -- has_mutual_exclusion: false })
+
+declaration independent_e14 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $4,000.00) else (lesser_money of asset_value, $2,000.00)
+```
+
+## E15 — Ariz. Rev. Stat. § 33-1125(5)
+
+The library of a debtor, including books, manuals, published materials and personal documents of not more than an aggregate fair market value of two hundred fifty dollars.
+
+```catala
+# Translated fields for E15: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e15 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $500.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E15 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E15 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $250.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E15 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E15 -- has_mutual_exclusion: false })
+
+declaration independent_e15 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $500.00) else (lesser_money of asset_value, $250.00)
+```
+
+## E16 — Ariz. Rev. Stat. § 33-1125(6)
+
+One watch of not more than a fair market value of two hundred fifty dollars.
+
+```catala
+# Translated fields for E16: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e16 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $500.00 -- unlimited: false -- item_count: 2 -- item_cap: $250.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E16 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E16 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $250.00 -- unlimited: false -- item_count: 1 -- item_cap: $250.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E16 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E16 -- has_mutual_exclusion: false })
+
+declaration independent_e16 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $250.00) else (lesser_money of asset_value, $250.00)
+```
+
+## E17 — Ariz. Rev. Stat. § 33-1125(8)
+
+Equity in one motor vehicle of not more than $15,000.
+
+```catala
+# Translated fields for E17: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e17 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $30,000.00 -- unlimited: false -- item_count: 2 -- item_cap: $15,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E17 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E17 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $15,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $15,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E17 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E17 -- has_mutual_exclusion: false })
+
+declaration independent_e17 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $15,000.00) else (lesser_money of asset_value, $15,000.00)
+```
+
+## E18 — Ariz. Rev. Stat. § 33-1125(9)
+
+Professionally prescribed prostheses for the debtor or a dependent of the debtor, including a wheelchair or motorized mobility device.
+
+```catala
+# Translated fields for E18: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e18 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E18 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E18 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E18 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E18 -- has_mutual_exclusion: false })
+
+declaration independent_e18 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## E19 — Ariz. Rev. Stat. § 33-1125(10)
+
+All firearms of not more than an aggregate fair market value of two thousand dollars.
+
+```catala
+# Translated fields for E19: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e19 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $4,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E19 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E19 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $2,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E19 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E19 -- has_mutual_exclusion: false })
+
+declaration independent_e19 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $4,000.00) else (lesser_money of asset_value, $2,000.00)
+```
+
+## E20 — Ariz. Rev. Stat. § 33-1125(11)
+
+All domestic animals or household pets.
+
+```catala
+# Translated fields for E20: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e20 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E20 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E20 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E20 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E20 -- has_mutual_exclusion: false })
+
+declaration independent_e20 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## Ariz. Rev. Stat. § 33-1126(A)
+
+Money benefits or proceeds. The following property of a debtor is exempt from execution, attachment or sale on any process issued from any court:
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E21 — Ariz. Rev. Stat. § 33-1126(A)(9)
+
+A total of $5,000 held in a single account in any one financial institution.
+
+```catala
+# Translated fields for E21: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation. In particular, neither
+# account identity nor financial institution is represented. The joint
+# $10,000/two-claim branch comes from the upstream married parameters and
+# the separate spouse-entitlement rule (§ 33-1121), not this paragraph alone.
+declaration exemption_e21 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $10,000.00 -- unlimited: false -- item_count: 2 -- item_cap: $5,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E21 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E21 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $5,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $5,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E21 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E21 -- has_mutual_exclusion: false })
+
+declaration independent_e21 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $5,000.00) else (lesser_money of asset_value, $5,000.00)
+```
+
+## Ariz. Rev. Stat. § 33-1130
+
+Tools and equipment used in a commercial activity, trade, business or profession. The following tools and equipment of a debtor used in a commercial activity, trade, business or profession shall be exempt from process:
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E22 — Ariz. Rev. Stat. § 33-1130(1)
+
+The tools, equipment, instruments and books, including telephone numbers, client or customer contact information, or marketing tools, such as websites, domain names or any other intangible work product, in the possession of a debtor or the spouse of a debtor primarily used in, and necessary to carry on or develop, the commercial activity, trade, business or profession of the debtor or the debtor's spouse, not in excess of an aggregate fair market value of five thousand dollars. For the purpose of this paragraph, tools do not include a motor vehicle primarily used by a debtor for personal, family or household purposes such as transportation to and from the debtor's place of employment.
+
+```catala
+# Translated fields for E22: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e22 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $10,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E22 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E22 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $5,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E22 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E22 -- has_mutual_exclusion: false })
+
+declaration independent_e22 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $10,000.00) else (lesser_money of asset_value, $5,000.00)
+```
+
+## E23 — Ariz. Rev. Stat. § 33-1130(2)
+
+Farm machinery, utensils, implements of husbandry, feed, seed, grain and animals not in excess of an aggregate value of two thousand five hundred dollars.
+
+```catala
+# Translated fields for E23: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e23 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $5,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E23 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E23 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $2,500.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E23 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E23 -- has_mutual_exclusion: false })
+
+declaration independent_e23 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $5,000.00) else (lesser_money of asset_value, $2,500.00)
+```
+
+## Ariz. Rev. Stat. § 33-1133(B)
+
+In accordance with 11 U.S.C. 522 (b), residents of this state are not entitled to the federal exemptions provided in 11 U.S.C. 522 (d).
+
+```catala
+# Status: The state opt-out result is supplied through allowed jurisdictions; this provision has no executable rule in this port.
+```
+
+## 11 U.S.C. § 522(b)
+
+(1) An individual debtor may exempt from property of the estate the property listed in either paragraph (2) or, in the alternative, paragraph (3) of this subsection. In joint cases, one debtor may not elect to exempt property listed in paragraph (2) and the other debtor elect to exempt property listed in paragraph (3) of this subsection.
+(2) Property listed in this paragraph is property that is specified under subsection (d), unless the State law that is applicable to the debtor under paragraph (3)(A) specifically does not so authorize.
+(3) Property listed in this paragraph is- (A) any property that is exempt under State or local law that is applicable on the date of the filing of the petition to the place in which the debtor's domicile has been located for the 730 days immediately preceding the date of the filing of the petition or if the debtor's domicile has not been located in a single State for such 730-day period, the place in which the debtor's domicile was located for 180 days immediately preceding the 730-day period or for a longer portion of such 180-day period than in any other place;
+
+```catala
+# Status: Domicile and election choices are supplied as inputs to `Api.catala_en`; this provision has no executable rule in this port.
+```
+
+## 11 U.S.C. § 522(d)
+
+The following property may be exempted under subsection (b)(2) of this section:
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E01 — 11 U.S.C. § 522(d)(1)
+
+The debtor's aggregate interest, not to exceed $27,900 in value, in real property or personal property that the debtor or a dependent of the debtor uses as a residence, in a cooperative that owns property that the debtor or a dependent of the debtor uses as a residence, or in a burial plot for the debtor or a dependent of the debtor.
+
+```catala
+# Translated fields for E01: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e01 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $55,800.00 -- unlimited: false -- item_count: 2 -- item_cap: $27,900.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E01 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E01 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $27,900.00 -- unlimited: false -- item_count: 1 -- item_cap: $27,900.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E01 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E01 -- has_mutual_exclusion: false })
+
+declaration independent_e01 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $27,900.00) else (lesser_money of asset_value, $27,900.00)
+```
+
+## E02 — 11 U.S.C. § 522(d)(2)
+
+The debtor's interest, not to exceed $4,450 in value, in one motor vehicle.
+
+```catala
+# Translated fields for E02: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e02 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $8,900.00 -- unlimited: false -- item_count: 2 -- item_cap: $4,450.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E02 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E02 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $4,450.00 -- unlimited: false -- item_count: 1 -- item_cap: $4,450.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E02 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E02 -- has_mutual_exclusion: false })
+
+declaration independent_e02 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $4,450.00) else (lesser_money of asset_value, $4,450.00)
+```
+
+## E03 — 11 U.S.C. § 522(d)(3)
+
+The debtor's interest, not to exceed $700 in value in any particular item or $14,875 in aggregate value, in household furnishings, household goods, wearing apparel, appliances, books, animals, crops, or musical instruments, that are held primarily for the personal, family, or household use of the debtor or a dependent of the debtor.
+
+```catala
+# Translated fields for E03: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e03 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $29,750.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $700.00 -- has_per_item_cap: true -- fallback_source: D.ExemptionCode.E03 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E03 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $14,875.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $700.00 -- has_per_item_cap: true -- fallback_source: D.ExemptionCode.E03 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E03 -- has_mutual_exclusion: false })
+
+declaration independent_e03 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $700.00) else (lesser_money of asset_value, $700.00)
+```
+
+## E04 — 11 U.S.C. § 522(d)(4)
+
+The debtor's aggregate interest, not to exceed $1,875 in value, in jewelry held primarily for the personal, family, or household use of the debtor or a dependent of the debtor.
+
+```catala
+# Translated fields for E04: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e04 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $3,750.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E04 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E04 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $1,875.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E04 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E04 -- has_mutual_exclusion: false })
+
+declaration independent_e04 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $3,750.00) else (lesser_money of asset_value, $1,875.00)
+```
+
+## E05 — 11 U.S.C. § 522(d)(5)
+
+The debtor's aggregate interest in any property, not to exceed in value $1,475 plus up to $13,950 of any unused amount of the exemption provided under paragraph (1) of this subsection.
+
+```catala
+# Translated fields for E05: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation. independent_e05 is the
+# oracle's maximum hypothetical single-asset valuation: it assumes all of
+# paragraph (1)'s carryover is unused. The estate-wide allocation in Rules
+# tracks actual paragraph (1) usage before allowing this fallback.
+declaration exemption_e05 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $2,950.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E01 -- has_fallback: true -- fallback_limit: $27,900.00 -- mutual_exclusion: D.ExemptionCode.E05 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $1,475.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E01 -- has_fallback: true -- fallback_limit: $13,950.00 -- mutual_exclusion: D.ExemptionCode.E05 -- has_mutual_exclusion: false })
+
+declaration independent_e05 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $30,850.00) else (lesser_money of asset_value, $15,425.00)
+```
+
+## E06 — 11 U.S.C. § 522(d)(6)
+
+The debtor's aggregate interest, not to exceed $2,800 in value, in any implements, professional books, or tools, of the trade of the debtor or the trade of a dependent of the debtor.
+
+```catala
+# Translated fields for E06: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e06 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $5,600.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E06 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E06 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $2,800.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E06 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E06 -- has_mutual_exclusion: false })
+
+declaration independent_e06 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $5,600.00) else (lesser_money of asset_value, $2,800.00)
+```
+
+## E07 — 11 U.S.C. § 522(d)(9)
+
+Professionally prescribed health aids for the debtor or a dependent of the debtor.
+
+```catala
+# Translated fields for E07: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e07 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E07 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E07 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E07 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E07 -- has_mutual_exclusion: false })
+
+declaration independent_e07 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## 11 U.S.C. § 522(m)
+
+Subject to the limitation in subsection (b), this section shall apply separately with respect to each debtor in a joint case.
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E24 — 735 Ill. Comp. Stat. 5/12-901
+
+Sec. 12-901. Amount. Every individual is entitled to an estate of homestead to the extent in value of $15,000 of his or her interest in a farm or lot of land and buildings thereon, a condominium, or personal property, owned or rightly possessed by lease or otherwise and occupied by him or her as a residence, or in a cooperative that owns property that the individual uses as a residence. That homestead and all right in and title to that homestead is exempt from attachment, judgment, levy, or judgment sale for the payment of his or her debts or other purposes and from the laws of conveyance, descent, and legacy. This Section is not applicable between joint tenants or tenants in common but it is applicable as to any creditors of those persons. If 2 or more individuals own property that is exempt as a homestead, the value of the exemption of each individual may not exceed his or her proportionate share of $30,000 based upon percentage of ownership.
+
+```catala
+# Translated fields for E24: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation. Ownership percentage,
+# occupied residence, and each co-owner's proportionate share of $30,000
+# are not inputs. The joint $30,000 cap is only an oracle parameter here.
+declaration exemption_e24 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $30,000.00 -- unlimited: false -- item_count: 2 -- item_cap: $15,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E24 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E25 -- has_mutual_exclusion: true }) else (D.ExemptionRule { -- limit: $15,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $15,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E24 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E25 -- has_mutual_exclusion: true })
+
+declaration independent_e24 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $15,000.00) else (lesser_money of asset_value, $15,000.00)
+```
+
+## E25 — 735 Ill. Comp. Stat. 5/12-906
+
+Sec. 12-906. Proceeds of sale. When a homestead is conveyed by the owner thereof, such conveyance shall not subject the premises to any lien or incumbrance to which it would not be subject in the possession of such owner; and the proceeds thereof, to the extent of the amount of $15,000, shall be exempt from judgment or other process, for one year after the receipt thereof, by the person entitled to the exemption, and if reinvested in a homestead the same shall be entitled to the same exemption as the original homestead.
+
+```catala
+# Translated fields for E25: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation. Receipt date, the one-year
+# period, and whether proceeds came from a qualifying homestead are not inputs.
+declaration exemption_e25 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $30,000.00 -- unlimited: false -- item_count: 2 -- item_cap: $15,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E25 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E24 -- has_mutual_exclusion: true }) else (D.ExemptionRule { -- limit: $15,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $15,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E25 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E24 -- has_mutual_exclusion: true })
+
+declaration independent_e25 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $15,000.00) else (lesser_money of asset_value, $15,000.00)
+```
+
+## 735 Ill. Comp. Stat. 5/12-1001
+
+Sec. 12-1001. Personal property exempt. The following personal property, owned by the debtor, is exempt from judgment, attachment, or distress for rent:
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E26 — 735 Ill. Comp. Stat. 5/12-1001(a)
+
+The necessary wearing apparel, bible, school books, and family pictures of the debtor and the debtor's dependents;
+
+```catala
+# Translated fields for E26: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e26 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E26 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E26 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E26 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E26 -- has_mutual_exclusion: false })
+
+declaration independent_e26 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## E27 — 735 Ill. Comp. Stat. 5/12-1001(b)
+
+The debtor's equity interest, not to exceed $4,000 in value, in any other property;
+
+```catala
+# Translated fields for E27: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e27 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $8,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E27 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E27 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $4,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E27 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E27 -- has_mutual_exclusion: false })
+
+declaration independent_e27 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $8,000.00) else (lesser_money of asset_value, $4,000.00)
+```
+
+## E28 — 735 Ill. Comp. Stat. 5/12-1001(c)
+
+The debtor's interest, not to exceed $2,400 in value, in any one motor vehicle;
+
+```catala
+# Translated fields for E28: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e28 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $4,800.00 -- unlimited: false -- item_count: 2 -- item_cap: $2,400.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E28 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E28 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $2,400.00 -- unlimited: false -- item_count: 1 -- item_cap: $2,400.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E28 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E28 -- has_mutual_exclusion: false })
+
+declaration independent_e28 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $2,400.00) else (lesser_money of asset_value, $2,400.00)
+```
+
+## E29 — 735 Ill. Comp. Stat. 5/12-1001(d)
+
+The debtor's equity interest, not to exceed $1,500 in value, in any implements, professional books, or tools of the trade of the debtor;
+
+```catala
+# Translated fields for E29: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e29 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $3,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E29 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E29 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $1,500.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E29 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E29 -- has_mutual_exclusion: false })
+
+declaration independent_e29 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $3,000.00) else (lesser_money of asset_value, $1,500.00)
+```
+
+## E30 — 735 Ill. Comp. Stat. 5/12-1001(e)
+
+Professionally prescribed health aids for the debtor or a dependent of the debtor;
+
+```catala
+# Translated fields for E30: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e30 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E30 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E30 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E30 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E30 -- has_mutual_exclusion: false })
+
+declaration independent_e30 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## 735 Ill. Comp. Stat. 5/12-1001
+
+The personal property exemptions set forth in this Section shall apply only to individuals and only to personal property that is used for personal rather than business purposes.
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## 735 Ill. Comp. Stat. 5/12-1201
+
+Sec. 12-1201. Bankruptcy exemption. In accordance with the provision of Section 522(b) of the Bankruptcy Code of 1978, (11 U.S.C. 522(b)), residents of this State shall be prohibited from using the federal exemptions provided in Section 522(d) of the Bankruptcy Code of 1978 (11 U.S.C. 522(d)).
+
+```catala
+# Status: The state opt-out result is supplied through allowed jurisdictions; this provision has no executable rule in this port.
+```
+
+## Or. Rev. Stat. § 18.345(1)
+
+Exempt personal property generally. All property, including franchises, or rights or interest therein, of the judgment debtor, shall be liable to an execution, except as provided in this section. The following property, or rights or interest therein of the judgment debtor, shall be exempt from execution:
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E31 — Or. Rev. Stat. § 18.345(1)(a)
+
+Books, pictures and musical instruments to the value of $600.
+
+```catala
+# Translated fields for E31: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e31 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $1,200.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E31 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E31 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $600.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E31 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E31 -- has_mutual_exclusion: false })
+
+declaration independent_e31 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $1,200.00) else (lesser_money of asset_value, $600.00)
+```
+
+## E32 — Or. Rev. Stat. § 18.345(1)(b)
+
+Wearing apparel and jewelry to the value of $1,800.
+
+```catala
+# Translated fields for E32: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e32 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $3,600.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E32 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E32 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $1,800.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E32 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E32 -- has_mutual_exclusion: false })
+
+declaration independent_e32 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $3,600.00) else (lesser_money of asset_value, $1,800.00)
+```
+
+## E33 — Or. Rev. Stat. § 18.345(1)(c)
+
+The tools, implements, apparatus, team, harness or library, necessary to enable the judgment debtor to carry on the trade, occupation or profession by which the judgment debtor habitually earns a living, to the value of $5,000.
+
+```catala
+# Translated fields for E33: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e33 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $10,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E33 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E33 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $5,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E33 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E33 -- has_mutual_exclusion: false })
+
+declaration independent_e33 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $10,000.00) else (lesser_money of asset_value, $5,000.00)
+```
+
+## E34 — Or. Rev. Stat. § 18.345(1)(d)
+
+A vehicle to the value of $3,000. As used in this paragraph “vehicle” includes an automobile, truck, trailer, truck and trailer or other motor vehicle.
+
+```catala
+# Translated fields for E34: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e34 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $6,000.00 -- unlimited: false -- item_count: 2 -- item_cap: $3,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E34 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E34 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $3,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $3,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E34 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E34 -- has_mutual_exclusion: false })
+
+declaration independent_e34 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $3,000.00) else (lesser_money of asset_value, $3,000.00)
+```
+
+## E35 — Or. Rev. Stat. § 18.345(1)(e)
+
+Domestic animals and poultry kept for family use, to the total value of $1,000 and food sufficient to support such animals and poultry for 60 days.
+
+```catala
+# Translated fields for E35: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e35 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $1,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E35 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E35 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $1,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E35 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E35 -- has_mutual_exclusion: false })
+
+declaration independent_e35 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $1,000.00) else (lesser_money of asset_value, $1,000.00)
+```
+
+## E36 — Or. Rev. Stat. § 18.345(1)(f)
+
+Household goods, furniture, radios, a television set and utensils all to the total value of $3,000, if the judgment debtor holds the property primarily for the personal, family or household use of the judgment debtor; provisions actually provided for family use and necessary for the support of a householder and family for 60 days and also 60 days' supply of fuel.
+
+```catala
+# Translated fields for E36: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e36 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $3,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E36 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E36 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $3,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E36 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E36 -- has_mutual_exclusion: false })
+
+declaration independent_e36 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $3,000.00) else (lesser_money of asset_value, $3,000.00)
+```
+
+## E37 — Or. Rev. Stat. § 18.345(1)(h)
+
+All professionally prescribed health aids for the debtor or a dependent of the debtor.
+
+```catala
+# Translated fields for E37: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e37 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E37 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E37 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E37 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E37 -- has_mutual_exclusion: false })
+
+declaration independent_e37 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## E38 — Or. Rev. Stat. § 18.345(1)(p)
+
+The debtor's interest, not to exceed $400 in value, in any personal property.
+
+```catala
+# Translated fields for E38: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e38 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $400.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E38 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E38 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $400.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E38 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E38 -- has_mutual_exclusion: false })
+
+declaration independent_e38 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $400.00) else (lesser_money of asset_value, $400.00)
+```
+
+## Or. Rev. Stat. § 18.345(3)
+
+If two or more members of a household are joint judgment debtors, each judgment debtor shall be entitled to claim the exemptions in subsection (1)(a), (b), (c), (d) and (p) of this section in the same or different properties. The exemptions provided by subsection (1)(a), (b), (c), (d), (j), (k) and (p) of this section, when claimed for jointly owned property, may be combined at the option of the debtors.
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E39 — Or. Rev. Stat. § 18.362
+
+Exemption for firearms. Every person above the age of 16 years shall be entitled to have, hold and keep, for the own use and defense of the person and shall have exempt from execution one rifle, shotgun or pistol. The value of firearms claimed as exempt under this section may not exceed $1,000.
+
+```catala
+# Translated fields for E39: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e39 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $2,000.00 -- unlimited: false -- item_count: 2 -- item_cap: $1,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E39 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E39 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $1,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $1,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E39 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E39 -- has_mutual_exclusion: false })
+
+declaration independent_e39 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $1,000.00) else (lesser_money of asset_value, $1,000.00)
+```
+
+## E40 — Or. Rev. Stat. § 18.395(1)
+
+Homestead exemption. A homestead shall be exempt from sale on execution, from the lien of every judgment and from liability in any form for the debts of the owner to the amount in value of $40,000, except as otherwise provided by law. The exemption shall be effective without the necessity of a claim thereof by the judgment debtor. When two or more members of a household are debtors whose interests in the homestead are subject to sale on execution, the lien of a judgment or liability in any form, their combined exemptions under this section shall not exceed $50,000. The homestead must be the actual abode of and occupied by the owner, or the owner's spouse, parent or child, but the exemption shall not be impaired by: Temporary removal or temporary absence with the intention to reoccupy the same as a homestead; (b) Removal or absence from the property; or The sale of the property.
+
+```catala
+# Translated fields for E40: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e40 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $50,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $50,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E40 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E41 -- has_mutual_exclusion: true }) else (D.ExemptionRule { -- limit: $40,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $40,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E40 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E41 -- has_mutual_exclusion: true })
+
+declaration independent_e40 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $50,000.00) else (lesser_money of asset_value, $40,000.00)
+```
+
+## E41 — Or. Rev. Stat. § 18.395(2)
+
+The exemption shall extend to the proceeds derived from such sale to an amount not exceeding $40,000 or $50,000, whichever amount is applicable under subsection (1) of this section, if the proceeds are held for a period not exceeding one year and held with the intention to procure another homestead therewith.
+
+```catala
+# Translated fields for E41: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e41 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $50,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $50,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E41 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E40 -- has_mutual_exclusion: true }) else (D.ExemptionRule { -- limit: $40,000.00 -- unlimited: false -- item_count: 1 -- item_cap: $40,000.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E41 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E40 -- has_mutual_exclusion: true })
+
+declaration independent_e41 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $50,000.00) else (lesser_money of asset_value, $40,000.00)
+```
+
+## E42 — 42 Pa. Cons. Stat. § 8123
+
+General monetary exemption. General rule.--In addition to any other property specifically exempted by this subchapter, property of the judgment debtor (including bank notes, money, securities, real property, judgments or other indebtedness due the judgment debtor) to the value of $300 shall be exempt from attachment or execution on a judgment. Within such time as may be prescribed by general rules the judgment debtor may claim the exemption in kind and may designate the specific items of property to which the exemption provided by this section shall be applicable unless the designated property is not capable of appropriate division, or the judgment debtor may claim the exemption in cash out of the proceeds of the sale. For married persons, each spouse is entitled to the exemptions provided in this section.
+
+```catala
+# Translated fields for E42: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e42 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $600.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E42 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E42 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $300.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E42 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E42 -- has_mutual_exclusion: false })
+
+declaration independent_e42 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $600.00) else (lesser_money of asset_value, $300.00)
+```
+
+## 42 Pa. Cons. Stat. § 8124(a)
+
+Exemption of particular property. Goods.--The following personal property of the judgment debtor shall be exempt from attachment or execution on a judgment:
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E43 — 42 Pa. Cons. Stat. § 8124(a)(1)
+
+Wearing apparel.
+
+```catala
+# Translated fields for E43: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e43 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E43 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E43 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E43 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E43 -- has_mutual_exclusion: false })
+
+declaration independent_e43 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## E44 — 42 Pa. Cons. Stat. § 8124(a)(2)
+
+Bibles and school books.
+
+```catala
+# Translated fields for E44: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e44 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E44 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E44 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E44 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E44 -- has_mutual_exclusion: false })
+
+declaration independent_e44 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## E45 — 42 Pa. Cons. Stat. § 8124(a)(3)
+
+Sewing machines belonging to seamstresses or used and owned by private families, but not including sewing machines kept for sale or hire.
+
+```catala
+# Translated fields for E45: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e45 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E45 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E45 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E45 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E45 -- has_mutual_exclusion: false })
+
+declaration independent_e45 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## E46 — 42 Pa. Cons. Stat. § 8124(a)(4)
+
+The uniform and accoutrements of every commissioned officer and enlisted person shall be free from all suits, distresses, executions or sales for debt or payment of taxes.
+
+```catala
+# Translated fields for E46: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e46 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E46 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E46 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E46 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E46 -- has_mutual_exclusion: false })
+
+declaration independent_e46 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## Wis. Stat. § 815.18(3)
+
+Exempt property. The debtor's interest in or right to receive the following property is exempt:
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E47 — Wis. Stat. § 815.18(3)(a)
+
+Provisions for burial. Cemetery lots, aboveground burial facilities, burial monuments, tombstones, coffins, cremation urns, urn vaults, outer burial containers, or other articles for the burial of the dead owned by the debtor and intended for the burial of the debtor or the debtor's family.
+
+```catala
+# Translated fields for E47: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e47 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E47 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E47 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $0.00 -- unlimited: true -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E47 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E47 -- has_mutual_exclusion: false })
+
+declaration independent_e47 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (asset_value) else (asset_value)
+```
+
+## Wis. Stat. § 815.18(3)(b)
+
+Business and farm property.
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E48 — Wis. Stat. § 815.18(3)(b)(1)
+
+Equipment, inventory, farm products, and professional books used in the business of the debtor or the business of a dependent of the debtor, not to exceed $15,000 in aggregate value.
+
+```catala
+# Translated fields for E48: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e48 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $30,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E48 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E49 -- has_mutual_exclusion: true }) else (D.ExemptionRule { -- limit: $15,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E48 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E49 -- has_mutual_exclusion: true })
+
+declaration independent_e48 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $30,000.00) else (lesser_money of asset_value, $15,000.00)
+```
+
+## E49 — Wis. Stat. § 815.18(3)(b)(2)
+
+If the debtor does not claim an exemption under subd. 1., any interest of the debtor, not to exceed $15,000 in aggregate value, in a closely held business that employs the debtor or in whose business the debtor is actively involved.
+
+```catala
+# Translated fields for E49: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e49 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $30,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E49 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E48 -- has_mutual_exclusion: true }) else (D.ExemptionRule { -- limit: $15,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E49 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E48 -- has_mutual_exclusion: true })
+
+declaration independent_e49 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $30,000.00) else (lesser_money of asset_value, $15,000.00)
+```
+
+## E50 — Wis. Stat. § 815.18(3)(d)
+
+Consumer goods. Household goods and furnishings, wearing apparel, keepsakes, jewelry and other articles of personal adornment, appliances, books, musical instruments, firearms, sporting goods, animals, or other tangible personal property held primarily for the personal, family or household use of the debtor or a dependent of the debtor, not to exceed $12,000 in aggregate value.
+
+```catala
+# Translated fields for E50: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e50 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $24,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E50 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E50 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $12,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E50 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E50 -- has_mutual_exclusion: false })
+
+declaration independent_e50 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $24,000.00) else (lesser_money of asset_value, $12,000.00)
+```
+
+## E51 — Wis. Stat. § 815.18(3)(g)
+
+Motor vehicles. Motor vehicles not to exceed $4,000 in aggregate value. Any unused amount of the aggregate value from par. (d) may be added to this exemption to increase the aggregate exempt value of motor vehicles under this paragraph.
+
+```catala
+# Translated fields for E51: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e51 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $8,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E50 -- has_fallback: true -- fallback_limit: $24,000.00 -- mutual_exclusion: D.ExemptionCode.E51 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $4,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E50 -- has_fallback: true -- fallback_limit: $12,000.00 -- mutual_exclusion: D.ExemptionCode.E51 -- has_mutual_exclusion: false })
+
+declaration independent_e51 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $32,000.00) else (lesser_money of asset_value, $16,000.00)
+```
+
+## E52 — Wis. Stat. § 815.18(3)(k)
+
+Depository accounts. Depository accounts in the aggregate value of $5,000, but only to the extent that the account is for the debtor's personal use and is not used as a business account.
+
+```catala
+# Translated fields for E52: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e52 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $10,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E52 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E52 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $5,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E52 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E52 -- has_mutual_exclusion: false })
+
+declaration independent_e52 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $10,000.00) else (lesser_money of asset_value, $5,000.00)
+```
+
+## Wis. Stat. § 815.18(8)
+
+Marital property rights. Each spouse is entitled to and may claim the exemptions under this section. If the property exempt under this section is limited to a specified maximum dollar amount, each spouse is entitled to one exemption. That exemption is limited to the specified maximum dollar amount, which may be combined with the other spouse's exemption in the same property or applied to different property included under the same exemption.
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## Wis. Stat. § 815.20
+
+Homestead exemption definition.
+
+```catala
+# Status: This contextual or eligibility provision has no standalone Catala rule. Any numeric effect is represented only through the upstream parameter fields.
+```
+
+## E53 — Wis. Stat. § 815.20(1)
+
+An exempt homestead selected by a resident owner and occupied by him or her shall be exempt from execution, from the lien of every judgment, and from liability for the debts of the owner to the amount of $75,000, except mortgages, laborers', mechanics', and purchase money liens and taxes and except as otherwise provided. The exemption shall not be impaired by temporary removal with the intention to reoccupy the premises as a homestead nor by the sale of the homestead, but shall extend to the proceeds derived from the sale to an amount not exceeding $75,000, while held, with the intention to procure another homestead with the proceeds, for 2 years. The exemption extends to land owned by husband and wife jointly or in common or as marital property, and each spouse may claim a homestead exemption of not more than $75,000. The exemption extends to the interest therein of tenants in common, having a homestead thereon with the consent of the cotenants, and to any estate less than a fee.
+
+```catala
+# Translated fields for E53: limit, item count, per-item cap,
+# fallback, and mutual exclusion. These fields have not been
+# independently validated against every condition in the prose.
+# Asset eligibility remains an input annotation.
+declaration exemption_e53 content D.ExemptionRule
+  depends on joint content boolean
+  equals if joint then (D.ExemptionRule { -- limit: $150,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E53 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E53 -- has_mutual_exclusion: false }) else (D.ExemptionRule { -- limit: $75,000.00 -- unlimited: false -- item_count: -1 -- item_cap: $0.00 -- per_item_cap: $0.00 -- has_per_item_cap: false -- fallback_source: D.ExemptionCode.E53 -- has_fallback: false -- fallback_limit: $0.00 -- mutual_exclusion: D.ExemptionCode.E53 -- has_mutual_exclusion: false })
+
+declaration independent_e53 content money
+  depends on joint content boolean, asset_value content money
+  equals if joint then (lesser_money of asset_value, $150,000.00) else (lesser_money of asset_value, $75,000.00)
+```
+
+## Dispatch by exemption code
+
+```catala
+declaration rule_of content D.ExemptionRule
+  depends on code content D.ExemptionCode, joint content boolean
+  equals match code with pattern
+    -- D.ExemptionCode.E01: exemption_e01 of joint
+    -- D.ExemptionCode.E02: exemption_e02 of joint
+    -- D.ExemptionCode.E03: exemption_e03 of joint
+    -- D.ExemptionCode.E04: exemption_e04 of joint
+    -- D.ExemptionCode.E05: exemption_e05 of joint
+    -- D.ExemptionCode.E06: exemption_e06 of joint
+    -- D.ExemptionCode.E07: exemption_e07 of joint
+    -- D.ExemptionCode.E08: exemption_e08 of joint
+    -- D.ExemptionCode.E09: exemption_e09 of joint
+    -- D.ExemptionCode.E10: exemption_e10 of joint
+    -- D.ExemptionCode.E11: exemption_e11 of joint
+    -- D.ExemptionCode.E12: exemption_e12 of joint
+    -- D.ExemptionCode.E13: exemption_e13 of joint
+    -- D.ExemptionCode.E14: exemption_e14 of joint
+    -- D.ExemptionCode.E15: exemption_e15 of joint
+    -- D.ExemptionCode.E16: exemption_e16 of joint
+    -- D.ExemptionCode.E17: exemption_e17 of joint
+    -- D.ExemptionCode.E18: exemption_e18 of joint
+    -- D.ExemptionCode.E19: exemption_e19 of joint
+    -- D.ExemptionCode.E20: exemption_e20 of joint
+    -- D.ExemptionCode.E21: exemption_e21 of joint
+    -- D.ExemptionCode.E22: exemption_e22 of joint
+    -- D.ExemptionCode.E23: exemption_e23 of joint
+    -- D.ExemptionCode.E24: exemption_e24 of joint
+    -- D.ExemptionCode.E25: exemption_e25 of joint
+    -- D.ExemptionCode.E26: exemption_e26 of joint
+    -- D.ExemptionCode.E27: exemption_e27 of joint
+    -- D.ExemptionCode.E28: exemption_e28 of joint
+    -- D.ExemptionCode.E29: exemption_e29 of joint
+    -- D.ExemptionCode.E30: exemption_e30 of joint
+    -- D.ExemptionCode.E31: exemption_e31 of joint
+    -- D.ExemptionCode.E32: exemption_e32 of joint
+    -- D.ExemptionCode.E33: exemption_e33 of joint
+    -- D.ExemptionCode.E34: exemption_e34 of joint
+    -- D.ExemptionCode.E35: exemption_e35 of joint
+    -- D.ExemptionCode.E36: exemption_e36 of joint
+    -- D.ExemptionCode.E37: exemption_e37 of joint
+    -- D.ExemptionCode.E38: exemption_e38 of joint
+    -- D.ExemptionCode.E39: exemption_e39 of joint
+    -- D.ExemptionCode.E40: exemption_e40 of joint
+    -- D.ExemptionCode.E41: exemption_e41 of joint
+    -- D.ExemptionCode.E42: exemption_e42 of joint
+    -- D.ExemptionCode.E43: exemption_e43 of joint
+    -- D.ExemptionCode.E44: exemption_e44 of joint
+    -- D.ExemptionCode.E45: exemption_e45 of joint
+    -- D.ExemptionCode.E46: exemption_e46 of joint
+    -- D.ExemptionCode.E47: exemption_e47 of joint
+    -- D.ExemptionCode.E48: exemption_e48 of joint
+    -- D.ExemptionCode.E49: exemption_e49 of joint
+    -- D.ExemptionCode.E50: exemption_e50 of joint
+    -- D.ExemptionCode.E51: exemption_e51 of joint
+    -- D.ExemptionCode.E52: exemption_e52 of joint
+    -- D.ExemptionCode.E53: exemption_e53 of joint
+
+declaration independent_claim content money
+  depends on code content D.ExemptionCode,
+             joint content boolean,
+             asset_value content money
+  equals match code with pattern
+    -- D.ExemptionCode.E01: independent_e01 of joint, asset_value
+    -- D.ExemptionCode.E02: independent_e02 of joint, asset_value
+    -- D.ExemptionCode.E03: independent_e03 of joint, asset_value
+    -- D.ExemptionCode.E04: independent_e04 of joint, asset_value
+    -- D.ExemptionCode.E05: independent_e05 of joint, asset_value
+    -- D.ExemptionCode.E06: independent_e06 of joint, asset_value
+    -- D.ExemptionCode.E07: independent_e07 of joint, asset_value
+    -- D.ExemptionCode.E08: independent_e08 of joint, asset_value
+    -- D.ExemptionCode.E09: independent_e09 of joint, asset_value
+    -- D.ExemptionCode.E10: independent_e10 of joint, asset_value
+    -- D.ExemptionCode.E11: independent_e11 of joint, asset_value
+    -- D.ExemptionCode.E12: independent_e12 of joint, asset_value
+    -- D.ExemptionCode.E13: independent_e13 of joint, asset_value
+    -- D.ExemptionCode.E14: independent_e14 of joint, asset_value
+    -- D.ExemptionCode.E15: independent_e15 of joint, asset_value
+    -- D.ExemptionCode.E16: independent_e16 of joint, asset_value
+    -- D.ExemptionCode.E17: independent_e17 of joint, asset_value
+    -- D.ExemptionCode.E18: independent_e18 of joint, asset_value
+    -- D.ExemptionCode.E19: independent_e19 of joint, asset_value
+    -- D.ExemptionCode.E20: independent_e20 of joint, asset_value
+    -- D.ExemptionCode.E21: independent_e21 of joint, asset_value
+    -- D.ExemptionCode.E22: independent_e22 of joint, asset_value
+    -- D.ExemptionCode.E23: independent_e23 of joint, asset_value
+    -- D.ExemptionCode.E24: independent_e24 of joint, asset_value
+    -- D.ExemptionCode.E25: independent_e25 of joint, asset_value
+    -- D.ExemptionCode.E26: independent_e26 of joint, asset_value
+    -- D.ExemptionCode.E27: independent_e27 of joint, asset_value
+    -- D.ExemptionCode.E28: independent_e28 of joint, asset_value
+    -- D.ExemptionCode.E29: independent_e29 of joint, asset_value
+    -- D.ExemptionCode.E30: independent_e30 of joint, asset_value
+    -- D.ExemptionCode.E31: independent_e31 of joint, asset_value
+    -- D.ExemptionCode.E32: independent_e32 of joint, asset_value
+    -- D.ExemptionCode.E33: independent_e33 of joint, asset_value
+    -- D.ExemptionCode.E34: independent_e34 of joint, asset_value
+    -- D.ExemptionCode.E35: independent_e35 of joint, asset_value
+    -- D.ExemptionCode.E36: independent_e36 of joint, asset_value
+    -- D.ExemptionCode.E37: independent_e37 of joint, asset_value
+    -- D.ExemptionCode.E38: independent_e38 of joint, asset_value
+    -- D.ExemptionCode.E39: independent_e39 of joint, asset_value
+    -- D.ExemptionCode.E40: independent_e40 of joint, asset_value
+    -- D.ExemptionCode.E41: independent_e41 of joint, asset_value
+    -- D.ExemptionCode.E42: independent_e42 of joint, asset_value
+    -- D.ExemptionCode.E43: independent_e43 of joint, asset_value
+    -- D.ExemptionCode.E44: independent_e44 of joint, asset_value
+    -- D.ExemptionCode.E45: independent_e45 of joint, asset_value
+    -- D.ExemptionCode.E46: independent_e46 of joint, asset_value
+    -- D.ExemptionCode.E47: independent_e47 of joint, asset_value
+    -- D.ExemptionCode.E48: independent_e48 of joint, asset_value
+    -- D.ExemptionCode.E49: independent_e49 of joint, asset_value
+    -- D.ExemptionCode.E50: independent_e50 of joint, asset_value
+    -- D.ExemptionCode.E51: independent_e51 of joint, asset_value
+    -- D.ExemptionCode.E52: independent_e52 of joint, asset_value
+    -- D.ExemptionCode.E53: independent_e53 of joint, asset_value
+```

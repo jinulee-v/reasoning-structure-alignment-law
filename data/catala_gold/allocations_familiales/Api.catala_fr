@@ -1,0 +1,40 @@
+> Usage de France
+> Usage de Allocations_familiales
+> Module Api
+
+# Point d'entrée : allocations familiales
+
+Le champ d'application `InférenceAllocationsFamiliales` calcule le montant
+mensuel versé à partir des entrées factuelles décrites dans
+`Definitions.catala_fr`.
+
+```catala-metadata
+déclaration champ d'application InférenceAllocationsFamiliales:
+  entrée date_courante contenu date
+  entrée enfants contenu liste de Allocations_familiales.EnfantEntrée
+  entrée ressources_ménage contenu argent
+  entrée résidence contenu France.Collectivité
+  entrée personne_charge_effective_permanente_est_parent condition
+  entrée personne_charge_effective_permanente_remplit_titre_I condition
+  entrée avait_enfant_à_charge_avant_1er_janvier_2012 condition
+  calcul champ d'application Allocations_familiales.InterfaceAllocationsFamiliales
+  résultat montant_versé contenu argent
+```
+
+```catala
+champ d'application InférenceAllocationsFamiliales:
+  définition calcul.i_date_courante égal à date_courante
+  définition calcul.i_enfants égal à enfants
+  définition calcul.i_ressources_ménage égal à ressources_ménage
+  définition calcul.i_résidence égal à résidence
+  règle calcul.i_personne_charge_effective_permanente_est_parent
+  sous condition personne_charge_effective_permanente_est_parent
+  conséquence rempli
+  règle calcul.i_personne_charge_effective_permanente_remplit_titre_I
+  sous condition personne_charge_effective_permanente_remplit_titre_I
+  conséquence rempli
+  règle calcul.i_avait_enfant_à_charge_avant_1er_janvier_2012
+  sous condition avait_enfant_à_charge_avant_1er_janvier_2012
+  conséquence rempli
+  définition montant_versé égal à calcul.i_montant_versé
+```

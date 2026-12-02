@@ -1,0 +1,32 @@
+> Usage de Aides_logement
+> Module Api
+
+# Point d'entrée : aides au logement
+
+Le champ d'application `InférenceAidesLogement` calcule l'éligibilité et le
+montant final de l'aide à partir des quatre entrées factuelles décrites dans
+`Definitions.catala_fr`.
+
+```catala-metadata
+déclaration champ d'application InférenceAidesLogement:
+  entrée ménage contenu Aides_logement.Ménage
+  entrée demandeur contenu Aides_logement.Demandeur
+  entrée date_courante contenu date
+  entrée ressources_ménage_prises_en_compte contenu argent
+  calculette champ d'application Aides_logement.CalculetteAidesAuLogement
+  résultat éligible contenu booléen
+  résultat montant_aide contenu argent
+```
+
+```catala
+champ d'application InférenceAidesLogement:
+  définition calculette.ménage égal à ménage
+  définition calculette.demandeur égal à demandeur
+  définition calculette.date_courante égal à date_courante
+  définition calculette.ressources_ménage_prises_en_compte égal à
+    ressources_ménage_prises_en_compte
+  définition éligible égal à calculette.éligibilité
+  définition montant_aide égal à
+    calculette.traitement_aide_finale de
+      calculette.aide_finale_formule_initiale
+```

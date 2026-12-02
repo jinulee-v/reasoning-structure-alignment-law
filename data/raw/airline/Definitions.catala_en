@@ -242,7 +242,7 @@ declaration structure Itinerary: # Passenger travel details, accompanying items,
   data destination content City # City of arrival.
   data cabin content Cabin # Passenger's ticketed cabin or fare category.
   data ticket content money # Base ticket price in U.S. dollars before baggage fees; nonnegative.
-  data items content list of Item # Items accompanying the passenger, in their recorded order.
+  data items content list of Item # Items accompanying the passenger.
   data status_at_ticketing content EliteStatus # Passenger loyalty status when the ticket was issued.
   data status_at_checkin content EliteStatus # Passenger loyalty status at check-in.
   data cardmember content boolean # True if the passenger is an eligible AAdvantage Aviator or Citi / AAdvantage cardmember.

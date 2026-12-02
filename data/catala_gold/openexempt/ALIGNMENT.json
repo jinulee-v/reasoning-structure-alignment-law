@@ -1,0 +1,958 @@
+[
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1101(A)",
+    "code": "E08",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 0,
+    "description_sha256": "d6e76866fdecbe40f66c6e96f6d383f244097c3270c8e6297ed579d194db9d48",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e08",
+    "parameter_fields": {
+      "single_limit": 400000,
+      "married_limit": 400000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 1,
+      "mutual_exclusion": "Ariz. Rev. Stat. § 33-1101(C)"
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1101(B)",
+    "code": null,
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 1,
+    "description_sha256": "f77d34de474f3b89a86f6edccaef4ffd01592e89be5bf08fb13c52ef4d17f80f",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1101(C)",
+    "code": "E09",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 2,
+    "description_sha256": "ebddbe20a7b854ee569ecfcab90e776b71114fb32a15e02c73bc3230920068bb",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e09",
+    "parameter_fields": {
+      "single_limit": 400000,
+      "married_limit": 400000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 1,
+      "mutual_exclusion": "Ariz. Rev. Stat. § 33-1101(A)"
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1121",
+    "code": null,
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 3,
+    "description_sha256": "001a402dbaf73044907da1694337bfca3468f55b60ed0bb969a618d10cc7bf84",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1123",
+    "code": "E10",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 4,
+    "description_sha256": "cc84f55643a7bb0fdfddf4d3ae3edfbf0735733e29a419be2cc90fd0ea8afbef",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e10",
+    "parameter_fields": {
+      "single_limit": 15000,
+      "married_limit": 30000
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125",
+    "code": null,
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 5,
+    "description_sha256": "4c25b7199f0ad67f6028e7d31a0d8d5d5520a513d88eb5d75fc69cd684d3f309",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(1)",
+    "code": "E11",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 6,
+    "description_sha256": "3da40bdbaa13ab8aaf8fb6b6e6b67f3102228b339cdec4626f7efdb7be800f2c",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e11",
+    "parameter_fields": {
+      "single_limit": 500,
+      "married_limit": 1000
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(2)",
+    "code": "E12",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 7,
+    "description_sha256": "30bd41f5226af099da23a0836c2f2eeaca372187055de13a94133c5740cbdb05",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e12",
+    "parameter_fields": {
+      "single_limit": 400,
+      "married_limit": 800
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(3)",
+    "code": "E13",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 8,
+    "description_sha256": "9cc62b2e504f597bf0a1e9d2e49eaeaa66c57fa9cea67bd7c6b7a0d8acaffb32",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e13",
+    "parameter_fields": {
+      "single_limit": 1000,
+      "married_limit": 2000
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(4)",
+    "code": "E14",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 9,
+    "description_sha256": "767718f10df32632d98145280c40dbd189f78460e3ddd1f8be6fabfd73e7f251",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e14",
+    "parameter_fields": {
+      "single_limit": 2000,
+      "married_limit": 4000
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(5)",
+    "code": "E15",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 10,
+    "description_sha256": "1d61f7ff2fc0d86ec22887da5e347a8fa6c3153ee9c7865fe763536335c3216d",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e15",
+    "parameter_fields": {
+      "single_limit": 250,
+      "married_limit": 500
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(6)",
+    "code": "E16",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 11,
+    "description_sha256": "193e3c4fcb673d9c49e4f723955468edb5e0a7f34cc9bcbbd889d8ef43cf6425",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e16",
+    "parameter_fields": {
+      "single_limit": 250,
+      "married_limit": 500,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(8)",
+    "code": "E17",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 12,
+    "description_sha256": "c3791fe61766f3fc8ee6367ebeb120f7a48f20b23bb999332dbc4ea9e9233728",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e17",
+    "parameter_fields": {
+      "single_limit": 15000,
+      "married_limit": 30000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(9)",
+    "code": "E18",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 13,
+    "description_sha256": "5327b4813abccfd969c4fee2b3204c2a607db040c1e1a532dfd38a6f57f97256",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e18",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(10)",
+    "code": "E19",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 14,
+    "description_sha256": "ebad9c5e56101e0ee1bf009aaf6c67b27b4d4ce2df5b6b2e2831e4fcb28cae0a",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e19",
+    "parameter_fields": {
+      "single_limit": 2000,
+      "married_limit": 4000
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1125(11)",
+    "code": "E20",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 15,
+    "description_sha256": "40ba47a75315636bf2bc6dde37cfde3650bcceae936f731c59d4b8a6a5f71a4d",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e20",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1126(A)",
+    "code": null,
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 16,
+    "description_sha256": "5e9bdf3bcfffa903906f98a712a3284eb0c08f442ad84e652d2a99d2479a54d5",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1126(A)(9)",
+    "code": "E21",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 17,
+    "description_sha256": "baa58f3c16c24e2d8794221652e8da9ed309c88e27bef23e67580a2b3695841b",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e21",
+    "parameter_fields": {
+      "single_limit": 5000,
+      "married_limit": 10000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1130",
+    "code": null,
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 18,
+    "description_sha256": "61457350473c95186acd9f75296463e001ca3e9e8ac15e53d4c1189dfc409c8e",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1130(1)",
+    "code": "E22",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 19,
+    "description_sha256": "3d39f6bc145b8558b5fbd0c4dc53722e26ea9114ab60fac67e3c3e1ed3aaa32c",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e22",
+    "parameter_fields": {
+      "single_limit": 5000,
+      "married_limit": 10000
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1130(2)",
+    "code": "E23",
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 20,
+    "description_sha256": "552694cc049455def97cc3dd4f98181ae5095b0f29e7ab5ece78c868c1a20d79",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e23",
+    "parameter_fields": {
+      "single_limit": 2500,
+      "married_limit": 5000
+    }
+  },
+  {
+    "jurisdiction": "arizona",
+    "citation": "Ariz. Rev. Stat. § 33-1133(B)",
+    "code": null,
+    "source_path": "data/statutes/arizona.json",
+    "source_record_index": 21,
+    "description_sha256": "285c45922d43fb08cd24a8d46ed8a114d32661eecaa984c40cdde18095e4ad96",
+    "status": "state_optout_rule"
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(b)",
+    "code": null,
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 0,
+    "description_sha256": "f9805791bdae09944eda1b59f33a31191bd3bd90b74deb3df9b2aa44e71eb52d",
+    "status": "domicile_and_election_rule"
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(d)",
+    "code": null,
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 1,
+    "description_sha256": "27a04a7fd165db65864df12f0c6fac201d9385ededf3a9ddebd391c9a43c5ada",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(d)(1)",
+    "code": "E01",
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 2,
+    "description_sha256": "4dfa64dbbd1418f46c40c0ec52a4b28aa764b04fd49195a9a7cf2edb7047d74a",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e01",
+    "parameter_fields": {
+      "single_limit": 27900,
+      "married_limit": 55800,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2
+    }
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(d)(2)",
+    "code": "E02",
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 3,
+    "description_sha256": "198da04fa409d69c6670ac40f0fab82d924e52eae7380cb89da392fc8d97cec5",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e02",
+    "parameter_fields": {
+      "single_limit": 4450,
+      "married_limit": 8900,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2
+    }
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(d)(3)",
+    "code": "E03",
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 4,
+    "description_sha256": "af0340751071184887abea68ae61120e5a54df8f21e352066f2e7cf64f50feaa",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e03",
+    "parameter_fields": {
+      "single_limit": 14875,
+      "married_limit": 29750,
+      "per_item_limit": 700
+    }
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(d)(4)",
+    "code": "E04",
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 5,
+    "description_sha256": "e1a1ecd45d38a701f8a50f44fa44864f561f5459304b813ac5061a4bed7bb9a9",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e04",
+    "parameter_fields": {
+      "single_limit": 1875,
+      "married_limit": 3750
+    }
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(d)(5)",
+    "code": "E05",
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 6,
+    "description_sha256": "d692afa961b1c4099f6581ebef8b6bbf640a55ac3cec8ee023aacc3f090bd2c1",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e05",
+    "parameter_fields": {
+      "single_limit": 1475,
+      "married_limit": 2950,
+      "fallback_relationship": "11 U.S.C. § 522(d)(1)",
+      "single_fallback_limit": 13950,
+      "married_fallback_limit": 27900
+    }
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(d)(6)",
+    "code": "E06",
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 7,
+    "description_sha256": "23d9402558c6cd3f23bd1fda47798e1dd78b778d6491cf169e8590c9bd489601",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e06",
+    "parameter_fields": {
+      "single_limit": 2800,
+      "married_limit": 5600
+    }
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(d)(9)",
+    "code": "E07",
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 8,
+    "description_sha256": "356dbe6113b1af942981d6f4dc9fb8aea563953e70f6e2d730ae3a8b21cf50f2",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e07",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "federal",
+    "citation": "11 U.S.C. § 522(m)",
+    "code": null,
+    "source_path": "data/statutes/federal.json",
+    "source_record_index": 9,
+    "description_sha256": "dd3043e0cb20abafe8df2dd2909bab1f84c157fa6d70e8e85f32635de0daea27",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-901",
+    "code": "E24",
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 0,
+    "description_sha256": "7e81301b12c058a02199e8ee3af083ae482544be639df4f85fc7fc9a44ec183a",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e24",
+    "parameter_fields": {
+      "single_limit": 15000,
+      "married_limit": 30000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2,
+      "mutual_exclusion": "735 Ill. Comp. Stat. 5/12-906"
+    }
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-906",
+    "code": "E25",
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 1,
+    "description_sha256": "859e6a6abdc993ddc1dc6fcd2dac755f2ccb24d351eee38ea7165f7f1c239ca7",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e25",
+    "parameter_fields": {
+      "single_limit": 15000,
+      "married_limit": 30000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2,
+      "mutual_exclusion": "735 Ill. Comp. Stat. 5/12-901"
+    }
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-1001",
+    "code": null,
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 2,
+    "description_sha256": "f0713ec6d7ff69b337fdd2b70a3cc0082bb6687cd530d51695e398b771151fb1",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-1001(a)",
+    "code": "E26",
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 3,
+    "description_sha256": "1e56b5d1d0dcb21936e40f6443933e1ed271ac29e048c52239052bf61ee75690",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e26",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-1001(b)",
+    "code": "E27",
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 4,
+    "description_sha256": "8463d7b3ebaa78197e95ee59cb4a280e7611409c4ee142b758cc7fabcbede2b5",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e27",
+    "parameter_fields": {
+      "single_limit": 4000,
+      "married_limit": 8000
+    }
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-1001(c)",
+    "code": "E28",
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 5,
+    "description_sha256": "52f2443499f46178a8f137e570001fd4e977626c9002c0cc67c9635c4b7e8148",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e28",
+    "parameter_fields": {
+      "single_limit": 2400,
+      "married_limit": 4800,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2
+    }
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-1001(d)",
+    "code": "E29",
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 6,
+    "description_sha256": "f8c7f134dfcd15fb3364350f27ac3eb623f7cc5a6a7a672ed11da4a0eb0b93a3",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e29",
+    "parameter_fields": {
+      "single_limit": 1500,
+      "married_limit": 3000
+    }
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-1001(e)",
+    "code": "E30",
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 7,
+    "description_sha256": "dbe95fce16af1f76a714ff50799a8e142b44493c638909076eb7de9d608c7c5e",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e30",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-1001",
+    "code": null,
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 8,
+    "description_sha256": "df222cd83e75fa23db91b31a1725663cc3ee26b584a4bbdc0f84776cdf87aaff",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "illinois",
+    "citation": "735 Ill. Comp. Stat. 5/12-1201",
+    "code": null,
+    "source_path": "data/statutes/illinois.json",
+    "source_record_index": 9,
+    "description_sha256": "28fbf262f87792a82461d714782d5024e16dd1b37bac120796c2a0260c24657c",
+    "status": "state_optout_rule"
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)",
+    "code": null,
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 0,
+    "description_sha256": "74288128594f18dc74c34f21c9100d4cb3020082d1cd92b869936ad796ded9d2",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)(a)",
+    "code": "E31",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 1,
+    "description_sha256": "b0bd45e8d0a59e1b2fb8e2b92d87542959556c937dec2919bd361cab3f380d14",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e31",
+    "parameter_fields": {
+      "single_limit": 600,
+      "married_limit": 1200
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)(b)",
+    "code": "E32",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 2,
+    "description_sha256": "6c5f28ad6e8406dbf8cbf45b585856484ac1031841e20e85f50cba76b4100d09",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e32",
+    "parameter_fields": {
+      "single_limit": 1800,
+      "married_limit": 3600
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)(c)",
+    "code": "E33",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 3,
+    "description_sha256": "21fb48dba0ce25f83baeb714116fe987d2a7d492c9fd8fa6e2b59a31563a50be",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e33",
+    "parameter_fields": {
+      "single_limit": 5000,
+      "married_limit": 10000
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)(d)",
+    "code": "E34",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 4,
+    "description_sha256": "4a05f50368b6c01d8ade0f0895cba13cf63df24c9517cde2eb6ea53bc06e4e41",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e34",
+    "parameter_fields": {
+      "single_limit": 3000,
+      "married_limit": 6000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)(e)",
+    "code": "E35",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 5,
+    "description_sha256": "4944a9755e5bea276392d70294f09e99e6cadfdc720a81c443273d439b7a6982",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e35",
+    "parameter_fields": {
+      "single_limit": 1000,
+      "married_limit": 1000
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)(f)",
+    "code": "E36",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 6,
+    "description_sha256": "0b846307b04e815d84d5cd9cd3c4eed27d480cf624c7d750e703cd37dd56508e",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e36",
+    "parameter_fields": {
+      "single_limit": 3000,
+      "married_limit": 3000
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)(h)",
+    "code": "E37",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 7,
+    "description_sha256": "d9dfc947238d5866d110560bb33af0a7af62c157234d13ee8b4f32a5b3739786",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e37",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(1)(p)",
+    "code": "E38",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 8,
+    "description_sha256": "776a200437fe1b3a2f78df9e750b691bc8e701fd48111d5926cc1bce555b81b0",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e38",
+    "parameter_fields": {
+      "single_limit": 400,
+      "married_limit": 400
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.345(3)",
+    "code": null,
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 9,
+    "description_sha256": "626d9a2c023d0ec4f510534b506186ab1da0e3b6e3fa97034152d95797424c4e",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.362",
+    "code": "E39",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 10,
+    "description_sha256": "498372970f3e49d17239543dc08def3471c5b5baf280ac08c1eb1f6473fad44f",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e39",
+    "parameter_fields": {
+      "single_limit": 1000,
+      "married_limit": 2000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 2
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.395(1)",
+    "code": "E40",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 11,
+    "description_sha256": "bc87b3d7345cceb49f099edfca7dd3126a06c5a4e6b1333605372903f6f6248c",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e40",
+    "parameter_fields": {
+      "single_limit": 40000,
+      "married_limit": 50000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 1,
+      "mutual_exclusion": "Or. Rev. Stat. § 18.395(2)"
+    }
+  },
+  {
+    "jurisdiction": "oregon",
+    "citation": "Or. Rev. Stat. § 18.395(2)",
+    "code": "E41",
+    "source_path": "data/statutes/oregon.json",
+    "source_record_index": 12,
+    "description_sha256": "14c579be30fe51d2f07782821a0954d111ce8ee4be8db6f27470da924e62ad80",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e41",
+    "parameter_fields": {
+      "single_limit": 40000,
+      "married_limit": 50000,
+      "single_item_claim_count": 1,
+      "married_item_claim_count": 1,
+      "mutual_exclusion": "Or. Rev. Stat. § 18.395(1)"
+    }
+  },
+  {
+    "jurisdiction": "pennsylvania",
+    "citation": "42 Pa. Cons. Stat. § 8123",
+    "code": "E42",
+    "source_path": "data/statutes/pennsylvania.json",
+    "source_record_index": 0,
+    "description_sha256": "d321578537e8dc3e85880fc73b0212bc3e1dd2c0c41308c78112964c9a19c22a",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e42",
+    "parameter_fields": {
+      "single_limit": 300,
+      "married_limit": 600
+    }
+  },
+  {
+    "jurisdiction": "pennsylvania",
+    "citation": "42 Pa. Cons. Stat. § 8124(a)",
+    "code": null,
+    "source_path": "data/statutes/pennsylvania.json",
+    "source_record_index": 1,
+    "description_sha256": "f602ca02ed0470968ee3fb13f84d95b04b42dae241e93cec4eff7188bf510478",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "pennsylvania",
+    "citation": "42 Pa. Cons. Stat. § 8124(a)(1)",
+    "code": "E43",
+    "source_path": "data/statutes/pennsylvania.json",
+    "source_record_index": 2,
+    "description_sha256": "3114fd2bf9ba4c7cd0bc8b9b5c0d0f8202e2b30844517a86835d43b107e9077e",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e43",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "pennsylvania",
+    "citation": "42 Pa. Cons. Stat. § 8124(a)(2)",
+    "code": "E44",
+    "source_path": "data/statutes/pennsylvania.json",
+    "source_record_index": 3,
+    "description_sha256": "fd40f71a8f1264caf691c2956ad1f7e057d3e9952b17ad0172c4eeebd7dafa06",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e44",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "pennsylvania",
+    "citation": "42 Pa. Cons. Stat. § 8124(a)(3)",
+    "code": "E45",
+    "source_path": "data/statutes/pennsylvania.json",
+    "source_record_index": 4,
+    "description_sha256": "ce884b8609eac8a8c8f8cb8ec4e965b8260a56485f4fbeeaa858b88889e3662e",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e45",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "pennsylvania",
+    "citation": "42 Pa. Cons. Stat. § 8124(a)(4)",
+    "code": "E46",
+    "source_path": "data/statutes/pennsylvania.json",
+    "source_record_index": 5,
+    "description_sha256": "3664c153df973c6be012094843e7bd3119bf14212c5767f6fb220fa130a8e675",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e46",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(3)",
+    "code": null,
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 0,
+    "description_sha256": "53837c80f0af875e3cbcda4a5de0aaa68517129fc942c4e72b6d80c8fa13ce51",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(3)(a)",
+    "code": "E47",
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 1,
+    "description_sha256": "44233e7b09ee2af0b48b4a391138942ddcac36232548dd8b382c9cdce6491831",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e47",
+    "parameter_fields": {
+      "single_limit": null,
+      "married_limit": null
+    }
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(3)(b)",
+    "code": null,
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 2,
+    "description_sha256": "8553a77b7795ea9d0a53cb9c78cec008a321fa0b18091d2b1a8f44ac0dfb22d4",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(3)(b)(1)",
+    "code": "E48",
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 3,
+    "description_sha256": "6152602db5eba3d5e4ace5e4eef11999500f785bf2c6ff11fd4a31461c3ee7c0",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e48",
+    "parameter_fields": {
+      "single_limit": 15000,
+      "married_limit": 30000,
+      "mutual_exclusion": "Wis. Stat. § 815.18(3)(b)(2)"
+    }
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(3)(b)(2)",
+    "code": "E49",
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 4,
+    "description_sha256": "abbcbc2fe025fb94089eaed600afd5c18ace6bcd2315fd71197179146d53fdfe",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e49",
+    "parameter_fields": {
+      "single_limit": 15000,
+      "married_limit": 30000,
+      "mutual_exclusion": "Wis. Stat. § 815.18(3)(b)(1)"
+    }
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(3)(d)",
+    "code": "E50",
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 5,
+    "description_sha256": "4da8d2b494d4424331af33361041f429d3a9fd02262800b7eed75de925aa8ea5",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e50",
+    "parameter_fields": {
+      "single_limit": 12000,
+      "married_limit": 24000
+    }
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(3)(g)",
+    "code": "E51",
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 6,
+    "description_sha256": "198674f5b49c16695de96b3eee495264dd948bce232bf1760460fe48118a62dd",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e51",
+    "parameter_fields": {
+      "single_limit": 4000,
+      "married_limit": 8000,
+      "fallback_relationship": "Wis. Stat. § 815.18(3)(d)",
+      "single_fallback_limit": 12000,
+      "married_fallback_limit": 24000
+    }
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(3)(k)",
+    "code": "E52",
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 7,
+    "description_sha256": "6c0a889cd4012280eab30e32e74abbe81e584780845419079cc63aa487cf9620",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e52",
+    "parameter_fields": {
+      "single_limit": 5000,
+      "married_limit": 10000
+    }
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.18(8)",
+    "code": null,
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 8,
+    "description_sha256": "29bc74764bfea0d2f4ba8bf7fed672728399117a0b1116c6990d7ae35e56456f",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.20",
+    "code": null,
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 9,
+    "description_sha256": "70b180239191b356cb18b12a63e04c313a7fdf95ab19527956404bb182df0b8d",
+    "status": "contextual_unformalized"
+  },
+  {
+    "jurisdiction": "wisconsin",
+    "citation": "Wis. Stat. § 815.20(1)",
+    "code": "E53",
+    "source_path": "data/statutes/wisconsin.json",
+    "source_record_index": 10,
+    "description_sha256": "84b63401777ad772bfaf3a3bbfddab6b586dceab65023ade198bbbd028f7167b",
+    "status": "partial_numeric_formalization",
+    "catala_function": "exemption_e53",
+    "parameter_fields": {
+      "single_limit": 75000,
+      "married_limit": 150000
+    }
+  }
+]

@@ -1,0 +1,195 @@
+# OpenExempt public API
+
+> Module Api
+> Using Definitions as D
+> Using StatuteRules as S
+
+The caller provides allowable exemption elections (AE) and asset classification
+codes (EC). The scopes implement independent valuation (EV), minimum
+non-exempt assets per election (NA), and the best allocation schedule (OE).
+
+```catala-metadata
+# Each value is the independently claimable amount for one eligible asset-code pair.
+declaration scope ExemptionValuation:
+  # Supplied AE elections, EC asset codes, values, and debtor status.
+  input case_inputs content D.ExemptionInputs
+  # Independently claimable amounts for each eligible pair.
+  output values content list of D.Valuation
+
+# Each value is the smallest unprotected estate total for one allowed election.
+declaration scope NonExemptAssets:
+  # Supplied estate facts and allowed exemption elections.
+  input case_inputs content D.ExemptionInputs
+  # Minimum unprotected value under each election.
+  output values content list of D.JurisdictionValue
+
+# The chosen election, its claims, and its remaining non-exempt total.
+declaration scope OptimalExemptions:
+  # Supplied estate facts and allowed exemption elections.
+  input case_inputs content D.ExemptionInputs
+  # Selected election, claim schedule, and unprotected value.
+  output plan content D.OptimalPlan
+```
+
+### ExemptionValuation
+
+The EV [task instructions](../../raw_without_definitions/openexempt/upstream/data/instructions.json) (task 3) say to value each asset-exemption pair independently, without aggregate values across assets. The upstream [solver comments and implementation](../../raw_without_definitions/openexempt/upstream/source/solver.py) (`solve_exemption_valuation`) initializes a fresh solution for each pair. Per-code claim amounts are in [StatuteRules.catala_en](StatuteRules.catala_en).
+
+```catala
+scope ExemptionValuation:
+  definition values equals
+    combine all asset among case_inputs.assets
+      in rows initially []
+      with rows ++
+        (map each code among
+          (list of candidate among asset.applicable_codes
+            such that exists jurisdiction among case_inputs.allowed_jurisdictions
+              such that (D.code_jurisdiction of candidate) = jurisdiction)
+          to D.Valuation {
+            -- asset_index: asset.asset_index
+            -- exemption: code
+            -- claim_value: S.independent_claim of code, case_inputs.joint_debtor, asset.value
+          })
+```
+
+### NonExemptAssets
+
+The NA [task instructions](../../raw_without_definitions/openexempt/upstream/data/instructions.json) (task 4) and [README, OpenExempt Tasks](../../raw_without_definitions/openexempt/upstream/README.md#openexempt-tasks) ask for a minimum non-exempt dollar value for each allowed jurisdiction.
+
+```catala
+scope NonExemptAssets:
+  definition values equals
+    # Per-code limits selected for this debtor status.
+    let rules equals D.CodeRules {
+      -- e01: S.rule_of of D.ExemptionCode.E01, case_inputs.joint_debtor
+      -- e02: S.rule_of of D.ExemptionCode.E02, case_inputs.joint_debtor
+      -- e03: S.rule_of of D.ExemptionCode.E03, case_inputs.joint_debtor
+      -- e04: S.rule_of of D.ExemptionCode.E04, case_inputs.joint_debtor
+      -- e05: S.rule_of of D.ExemptionCode.E05, case_inputs.joint_debtor
+      -- e06: S.rule_of of D.ExemptionCode.E06, case_inputs.joint_debtor
+      -- e07: S.rule_of of D.ExemptionCode.E07, case_inputs.joint_debtor
+      -- e08: S.rule_of of D.ExemptionCode.E08, case_inputs.joint_debtor
+      -- e09: S.rule_of of D.ExemptionCode.E09, case_inputs.joint_debtor
+      -- e10: S.rule_of of D.ExemptionCode.E10, case_inputs.joint_debtor
+      -- e11: S.rule_of of D.ExemptionCode.E11, case_inputs.joint_debtor
+      -- e12: S.rule_of of D.ExemptionCode.E12, case_inputs.joint_debtor
+      -- e13: S.rule_of of D.ExemptionCode.E13, case_inputs.joint_debtor
+      -- e14: S.rule_of of D.ExemptionCode.E14, case_inputs.joint_debtor
+      -- e15: S.rule_of of D.ExemptionCode.E15, case_inputs.joint_debtor
+      -- e16: S.rule_of of D.ExemptionCode.E16, case_inputs.joint_debtor
+      -- e17: S.rule_of of D.ExemptionCode.E17, case_inputs.joint_debtor
+      -- e18: S.rule_of of D.ExemptionCode.E18, case_inputs.joint_debtor
+      -- e19: S.rule_of of D.ExemptionCode.E19, case_inputs.joint_debtor
+      -- e20: S.rule_of of D.ExemptionCode.E20, case_inputs.joint_debtor
+      -- e21: S.rule_of of D.ExemptionCode.E21, case_inputs.joint_debtor
+      -- e22: S.rule_of of D.ExemptionCode.E22, case_inputs.joint_debtor
+      -- e23: S.rule_of of D.ExemptionCode.E23, case_inputs.joint_debtor
+      -- e24: S.rule_of of D.ExemptionCode.E24, case_inputs.joint_debtor
+      -- e25: S.rule_of of D.ExemptionCode.E25, case_inputs.joint_debtor
+      -- e26: S.rule_of of D.ExemptionCode.E26, case_inputs.joint_debtor
+      -- e27: S.rule_of of D.ExemptionCode.E27, case_inputs.joint_debtor
+      -- e28: S.rule_of of D.ExemptionCode.E28, case_inputs.joint_debtor
+      -- e29: S.rule_of of D.ExemptionCode.E29, case_inputs.joint_debtor
+      -- e30: S.rule_of of D.ExemptionCode.E30, case_inputs.joint_debtor
+      -- e31: S.rule_of of D.ExemptionCode.E31, case_inputs.joint_debtor
+      -- e32: S.rule_of of D.ExemptionCode.E32, case_inputs.joint_debtor
+      -- e33: S.rule_of of D.ExemptionCode.E33, case_inputs.joint_debtor
+      -- e34: S.rule_of of D.ExemptionCode.E34, case_inputs.joint_debtor
+      -- e35: S.rule_of of D.ExemptionCode.E35, case_inputs.joint_debtor
+      -- e36: S.rule_of of D.ExemptionCode.E36, case_inputs.joint_debtor
+      -- e37: S.rule_of of D.ExemptionCode.E37, case_inputs.joint_debtor
+      -- e38: S.rule_of of D.ExemptionCode.E38, case_inputs.joint_debtor
+      -- e39: S.rule_of of D.ExemptionCode.E39, case_inputs.joint_debtor
+      -- e40: S.rule_of of D.ExemptionCode.E40, case_inputs.joint_debtor
+      -- e41: S.rule_of of D.ExemptionCode.E41, case_inputs.joint_debtor
+      -- e42: S.rule_of of D.ExemptionCode.E42, case_inputs.joint_debtor
+      -- e43: S.rule_of of D.ExemptionCode.E43, case_inputs.joint_debtor
+      -- e44: S.rule_of of D.ExemptionCode.E44, case_inputs.joint_debtor
+      -- e45: S.rule_of of D.ExemptionCode.E45, case_inputs.joint_debtor
+      -- e46: S.rule_of of D.ExemptionCode.E46, case_inputs.joint_debtor
+      -- e47: S.rule_of of D.ExemptionCode.E47, case_inputs.joint_debtor
+      -- e48: S.rule_of of D.ExemptionCode.E48, case_inputs.joint_debtor
+      -- e49: S.rule_of of D.ExemptionCode.E49, case_inputs.joint_debtor
+      -- e50: S.rule_of of D.ExemptionCode.E50, case_inputs.joint_debtor
+      -- e51: S.rule_of of D.ExemptionCode.E51, case_inputs.joint_debtor
+      -- e52: S.rule_of of D.ExemptionCode.E52, case_inputs.joint_debtor
+      -- e53: S.rule_of of D.ExemptionCode.E53, case_inputs.joint_debtor } in
+    map each jurisdiction among case_inputs.allowed_jurisdictions
+      to D.JurisdictionValue {
+        -- jurisdiction: jurisdiction
+        -- non_exempt_value:
+          (D.best_for_jurisdiction of case_inputs, jurisdiction, rules).non_exempt }
+```
+
+### OptimalExemptions
+
+The OE [task instructions](../../raw_without_definitions/openexempt/upstream/data/instructions.json) (task 5) and [README, OpenExempt Tasks](../../raw_without_definitions/openexempt/upstream/README.md#openexempt-tasks) ask for one optimal jurisdiction and its explicit exemption schedule.
+
+```catala
+scope OptimalExemptions:
+  definition plan equals
+    # Per-code limits selected for this debtor status.
+    let rules equals D.CodeRules {
+      -- e01: S.rule_of of D.ExemptionCode.E01, case_inputs.joint_debtor
+      -- e02: S.rule_of of D.ExemptionCode.E02, case_inputs.joint_debtor
+      -- e03: S.rule_of of D.ExemptionCode.E03, case_inputs.joint_debtor
+      -- e04: S.rule_of of D.ExemptionCode.E04, case_inputs.joint_debtor
+      -- e05: S.rule_of of D.ExemptionCode.E05, case_inputs.joint_debtor
+      -- e06: S.rule_of of D.ExemptionCode.E06, case_inputs.joint_debtor
+      -- e07: S.rule_of of D.ExemptionCode.E07, case_inputs.joint_debtor
+      -- e08: S.rule_of of D.ExemptionCode.E08, case_inputs.joint_debtor
+      -- e09: S.rule_of of D.ExemptionCode.E09, case_inputs.joint_debtor
+      -- e10: S.rule_of of D.ExemptionCode.E10, case_inputs.joint_debtor
+      -- e11: S.rule_of of D.ExemptionCode.E11, case_inputs.joint_debtor
+      -- e12: S.rule_of of D.ExemptionCode.E12, case_inputs.joint_debtor
+      -- e13: S.rule_of of D.ExemptionCode.E13, case_inputs.joint_debtor
+      -- e14: S.rule_of of D.ExemptionCode.E14, case_inputs.joint_debtor
+      -- e15: S.rule_of of D.ExemptionCode.E15, case_inputs.joint_debtor
+      -- e16: S.rule_of of D.ExemptionCode.E16, case_inputs.joint_debtor
+      -- e17: S.rule_of of D.ExemptionCode.E17, case_inputs.joint_debtor
+      -- e18: S.rule_of of D.ExemptionCode.E18, case_inputs.joint_debtor
+      -- e19: S.rule_of of D.ExemptionCode.E19, case_inputs.joint_debtor
+      -- e20: S.rule_of of D.ExemptionCode.E20, case_inputs.joint_debtor
+      -- e21: S.rule_of of D.ExemptionCode.E21, case_inputs.joint_debtor
+      -- e22: S.rule_of of D.ExemptionCode.E22, case_inputs.joint_debtor
+      -- e23: S.rule_of of D.ExemptionCode.E23, case_inputs.joint_debtor
+      -- e24: S.rule_of of D.ExemptionCode.E24, case_inputs.joint_debtor
+      -- e25: S.rule_of of D.ExemptionCode.E25, case_inputs.joint_debtor
+      -- e26: S.rule_of of D.ExemptionCode.E26, case_inputs.joint_debtor
+      -- e27: S.rule_of of D.ExemptionCode.E27, case_inputs.joint_debtor
+      -- e28: S.rule_of of D.ExemptionCode.E28, case_inputs.joint_debtor
+      -- e29: S.rule_of of D.ExemptionCode.E29, case_inputs.joint_debtor
+      -- e30: S.rule_of of D.ExemptionCode.E30, case_inputs.joint_debtor
+      -- e31: S.rule_of of D.ExemptionCode.E31, case_inputs.joint_debtor
+      -- e32: S.rule_of of D.ExemptionCode.E32, case_inputs.joint_debtor
+      -- e33: S.rule_of of D.ExemptionCode.E33, case_inputs.joint_debtor
+      -- e34: S.rule_of of D.ExemptionCode.E34, case_inputs.joint_debtor
+      -- e35: S.rule_of of D.ExemptionCode.E35, case_inputs.joint_debtor
+      -- e36: S.rule_of of D.ExemptionCode.E36, case_inputs.joint_debtor
+      -- e37: S.rule_of of D.ExemptionCode.E37, case_inputs.joint_debtor
+      -- e38: S.rule_of of D.ExemptionCode.E38, case_inputs.joint_debtor
+      -- e39: S.rule_of of D.ExemptionCode.E39, case_inputs.joint_debtor
+      -- e40: S.rule_of of D.ExemptionCode.E40, case_inputs.joint_debtor
+      -- e41: S.rule_of of D.ExemptionCode.E41, case_inputs.joint_debtor
+      -- e42: S.rule_of of D.ExemptionCode.E42, case_inputs.joint_debtor
+      -- e43: S.rule_of of D.ExemptionCode.E43, case_inputs.joint_debtor
+      -- e44: S.rule_of of D.ExemptionCode.E44, case_inputs.joint_debtor
+      -- e45: S.rule_of of D.ExemptionCode.E45, case_inputs.joint_debtor
+      -- e46: S.rule_of of D.ExemptionCode.E46, case_inputs.joint_debtor
+      -- e47: S.rule_of of D.ExemptionCode.E47, case_inputs.joint_debtor
+      -- e48: S.rule_of of D.ExemptionCode.E48, case_inputs.joint_debtor
+      -- e49: S.rule_of of D.ExemptionCode.E49, case_inputs.joint_debtor
+      -- e50: S.rule_of of D.ExemptionCode.E50, case_inputs.joint_debtor
+      -- e51: S.rule_of of D.ExemptionCode.E51, case_inputs.joint_debtor
+      -- e52: S.rule_of of D.ExemptionCode.E52, case_inputs.joint_debtor
+      -- e53: S.rule_of of D.ExemptionCode.E53, case_inputs.joint_debtor } in
+    let optimum equals D.best_overall of case_inputs, rules in
+    D.OptimalPlan {
+      -- jurisdiction: optimum.jurisdiction
+      -- claims: map each allocation among optimum.candidate_state.allocations
+        to D.Claim {
+          -- asset_index: allocation.asset_index
+          -- exemption: allocation.exemption
+          -- claim_value: allocation.claim_value }
+      -- non_exempt_value: optimum.candidate_state.non_exempt }
+```
