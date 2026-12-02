@@ -21,15 +21,15 @@ Reconciling overlapping facts:
 > Module Definitions
 
 ```catala-metadata
-declaration enumeration TermKind: # Distinguishes Prolog atoms from Prolog strings with the same encoded identity.
-  -- Atom # Entity originated as a Prolog atom.
-  -- String # Entity originated as a Prolog string.
+declaration enumeration TermKind: # Distinguishes symbolic and text identifiers with the same numeric identity.
+  -- Atom # Symbolic identifier.
+  -- String # Text identifier.
 
-declaration structure Entity: # Identity of a Prolog atom or string, including people, organizations, and events.
-  data id content integer # Encoded Prolog term identity; 0 is the absent-entity sentinel.
-  data kind content TermKind # Original Prolog term category from TermKind.
+declaration structure Entity: # Identity of a person, organization, event, or other named object.
+  data id content integer # Numeric identity; 0 is the absent-entity sentinel.
+  data kind content TermKind # Identifier category, used with id to distinguish entities.
 
-declaration enumeration KnownValue: # Recognized literal values used in Prolog event attributes.
+declaration enumeration KnownValue: # Recognized literal values used in event attributes.
   -- AgriculturalLabor # Agricultural labor service classification.
   -- DomesticService # Domestic service classification.
   -- Cash # Cash as the means of payment.
@@ -54,7 +54,7 @@ declaration enumeration FactValue: # Literal or entity-valued attribute; absence
   -- Known content KnownValue # Recognized literal attribute, carried as a KnownValue.
   -- Named content Entity # Named attribute, carried as an Entity reference.
 
-declaration enumeration EventKind: # Prolog event predicates and entity classifications in the common event view.
+declaration enumeration EventKind: # Event and entity classifications in the common event view.
   -- Marriage # Marriage event.
   -- Birth # Birth event; its start records the birth date.
   -- Death # Death event.
@@ -148,7 +148,7 @@ declaration enumeration StatusFactKind: # Kinds of external status facts, includ
   -- Citizenship # Citizenship fact.
   -- UnemploymentCompensationAgreement # Unemployment-compensation agreement fact.
 
-declaration structure Event: # Internal common view of a Prolog event or classified entity and its associated facts.
+declaration structure Event: # Internal common view of an event or classified entity and its associated facts.
   data identifier content Entity # Entity identifying this event or classified organization, institution, or plan.
   data kind content EventKind # Fact classification selected from EventKind.
   data agents content list of Entity # People or organizations acting in the event or holding the status, such as workers, joint filers, or residents; separate residents may have separate events at the same home.
