@@ -21,202 +21,202 @@ Reconciling overlapping facts:
 > Module Definitions
 
 ```catala-metadata
-declaration enumeration EntityKind:
-  -- Symbol
-  -- Text
+declaration enumeration EntityKind: # Identifier category; use it with id when comparing entities.
+  -- Symbol # Symbolic identifier.
+  -- Text # Text identifier.
 
-declaration structure Entity:
-  data id content integer
-  data kind content EntityKind
+declaration structure Entity: # Identity of a person, organization, event, or other named object.
+  data id content integer # Numeric identity; 0 is the absent-entity sentinel.
+  data kind content EntityKind # Identifier category, used with id to distinguish entities.
 
-declaration enumeration KnownValue:
-  -- AgriculturalLabor
-  -- DomesticService
-  -- Cash
-  -- UnitedStates
-  -- PrivateHome
-  -- LocalCollegeClub
-  -- CollegeFraternityOrSorority
-  -- SicknessProvision
-  -- AccidentDisabilityProvision
-  -- DeathProvision
-  -- EmployeeOrDependentProvision
-  -- ReligiousOrganization
-  -- Government
-  -- Hospital
-  -- EducationalInstitution
-  -- Student
-  -- ForeignGovernment
-  -- StateGovernment
-  -- OtherKnownValue
+declaration enumeration KnownValue: # Recognized literal values used in event attributes.
+  -- AgriculturalLabor # Agricultural labor service classification.
+  -- DomesticService # Domestic service classification.
+  -- Cash # Cash as the means of payment.
+  -- UnitedStates # United States location or country literal (usa).
+  -- PrivateHome # Private-home service location.
+  -- LocalCollegeClub # Local college club service location.
+  -- CollegeFraternityOrSorority # College fraternity or sorority service location.
+  -- SicknessProvision # Provision for sickness under a payment plan.
+  -- AccidentDisabilityProvision # Provision for accident disability under a payment plan.
+  -- DeathProvision # Provision for death under a payment plan.
+  -- EmployeeOrDependentProvision # Plan provision for employees or their dependents.
+  -- ReligiousOrganization # Religious organization classification.
+  -- Government # Government classification.
+  -- Hospital # Hospital classification.
+  -- EducationalInstitution # Educational institution classification.
+  -- Student # Student classification.
+  -- ForeignGovernment # Foreign government classification.
+  -- StateGovernment # State government classification.
+  -- OtherKnownValue # Sentinel for no usable literal attribute; Known containing this value is removed from the event view.
 
-declaration enumeration FactValue:
-  -- Known content KnownValue
-  -- Named content Entity
+declaration enumeration FactValue: # Literal or entity-valued attribute; absence uses Known OtherKnownValue or Named with Entity.id = 0, rather than an optional type.
+  -- Known content KnownValue # Recognized literal attribute, carried as a KnownValue.
+  -- Named content Entity # Named attribute, carried as an Entity reference.
 
-declaration enumeration EventKind:
-  -- Marriage
-  -- Birth
-  -- Death
-  -- Income
-  -- Payment
-  -- Service
-  -- Residence
-  -- Migration
-  -- Retirement
-  -- Deduction
-  -- Enrollment
-  -- Termination
-  -- Incarceration
-  -- LegalSeparation
-  -- JointReturn
-  -- ItemizeDeductions
-  -- Blindness
-  -- Disability
-  -- AttendingClasses
-  -- MedicalPatient
-  -- NonresidentAlien
-  -- Citizenship
-  -- Son
-  -- Daughter
-  -- Father
-  -- Mother
-  -- Brother
-  -- Sister
-  -- Sibling
-  -- Business
-  -- BusinessTrust
-  -- Plan
-  -- Hospital
-  -- MedicalInstitution
-  -- PenalInstitution
-  -- EducationalInstitution
-  -- NursesTrainingSchool
-  -- InternationalOrganization
-  -- AmericanEmployer
-  -- UnemploymentCompensationAgreement
+declaration enumeration EventKind: # Event and entity classifications in the common event view.
+  -- Marriage # Marriage event.
+  -- Birth # Birth event; its start records the birth date.
+  -- Death # Death event.
+  -- Income # Income event; the agent is the income recipient.
+  -- Payment # Payment event; the agent pays and the patient receives.
+  -- Service # Service event; the agent works for the patient employer.
+  -- Residence # Residence event; subjects/agents are residents, relatives/patients identify the home/place, and identifier identifies the event rather than the home.
+  -- Migration # Migration event.
+  -- Retirement # Retirement event.
+  -- Deduction # Deduction fact.
+  -- Enrollment # Enrollment event.
+  -- Termination # Termination event.
+  -- Incarceration # Incarceration event.
+  -- LegalSeparation # Legal-separation event.
+  -- JointReturn # Joint tax return whose agents are the joint filers.
+  -- ItemizeDeductions # Explicit election to itemize deductions, when recorded.
+  -- Blindness # Blindness status.
+  -- Disability # Disability status.
+  -- AttendingClasses # Class-attendance status.
+  -- MedicalPatient # Medical-patient status.
+  -- NonresidentAlien # Recorded nonresident-alien status.
+  -- Citizenship # Citizenship fact.
+  -- Son # Son relationship; agent is the son and patient is the parent.
+  -- Daughter # Daughter relationship; agent is the daughter and patient is the parent.
+  -- Father # Father relationship; agent is the father and patient is the child.
+  -- Mother # Mother relationship; agent is the mother and patient is the child.
+  -- Brother # Brother relationship; agent is the brother of the patient.
+  -- Sister # Sister relationship; agent is the sister of the patient.
+  -- Sibling # Sibling relationship between agent and patient.
+  -- Business # Entity classified as a business.
+  -- BusinessTrust # Entity classified as a business trust.
+  -- Plan # Entity classified as a payment or benefit plan.
+  -- Hospital # Hospital classification.
+  -- MedicalInstitution # Entity classified as a medical institution.
+  -- PenalInstitution # Entity classified as a penal institution.
+  -- EducationalInstitution # Educational institution classification.
+  -- NursesTrainingSchool # Entity classified as a nurses training school.
+  -- InternationalOrganization # Entity classified as an international organization.
+  -- AmericanEmployer # Entity classified as an American employer.
+  -- UnemploymentCompensationAgreement # Unemployment-compensation agreement fact.
 
-declaration enumeration FinancialFactKind:
-  -- Income
-  -- Payment
-  -- Deduction
+declaration enumeration FinancialFactKind: # Kinds of external financial facts.
+  -- Income # Income event; the agent is the income recipient.
+  -- Payment # Payment event; the agent pays and the patient receives.
+  -- Deduction # Deduction fact.
 
-declaration enumeration RelationshipFactKind:
-  -- Marriage
-  -- Birth
-  -- Death
-  -- Residence
-  -- Migration
-  -- LegalSeparation
-  -- JointReturn
-  -- Son
-  -- Daughter
-  -- Father
-  -- Mother
-  -- Brother
-  -- Sister
-  -- Sibling
+declaration enumeration RelationshipFactKind: # Kinds of external relationship facts.
+  -- Marriage # Marriage event.
+  -- Birth # Birth event; its start records the birth date.
+  -- Death # Death event.
+  -- Residence # Residence event; subjects/agents are residents, relatives/patients identify the home/place, and identifier identifies the event rather than the home.
+  -- Migration # Migration event.
+  -- LegalSeparation # Legal-separation event.
+  -- JointReturn # Joint tax return whose agents are the joint filers.
+  -- Son # Son relationship; agent is the son and patient is the parent.
+  -- Daughter # Daughter relationship; agent is the daughter and patient is the parent.
+  -- Father # Father relationship; agent is the father and patient is the child.
+  -- Mother # Mother relationship; agent is the mother and patient is the child.
+  -- Brother # Brother relationship; agent is the brother of the patient.
+  -- Sister # Sister relationship; agent is the sister of the patient.
+  -- Sibling # Sibling relationship between agent and patient.
 
-declaration enumeration EmploymentFactKind:
-  -- Service
-  -- Retirement
-  -- Business
-  -- BusinessTrust
-  -- Plan
-  -- Hospital
-  -- MedicalInstitution
-  -- PenalInstitution
-  -- EducationalInstitution
-  -- NursesTrainingSchool
-  -- InternationalOrganization
-  -- AmericanEmployer
+declaration enumeration EmploymentFactKind: # Kinds of external employment and institution facts.
+  -- Service # Service event; the agent works for the patient employer.
+  -- Retirement # Retirement event.
+  -- Business # Entity classified as a business.
+  -- BusinessTrust # Entity classified as a business trust.
+  -- Plan # Entity classified as a payment or benefit plan.
+  -- Hospital # Hospital classification.
+  -- MedicalInstitution # Entity classified as a medical institution.
+  -- PenalInstitution # Entity classified as a penal institution.
+  -- EducationalInstitution # Educational institution classification.
+  -- NursesTrainingSchool # Entity classified as a nurses training school.
+  -- InternationalOrganization # Entity classified as an international organization.
+  -- AmericanEmployer # Entity classified as an American employer.
 
-declaration enumeration StatusFactKind:
-  -- Enrollment
-  -- Termination
-  -- Incarceration
-  -- ItemizeDeductions
-  -- Blindness
-  -- Disability
-  -- AttendingClasses
-  -- MedicalPatient
-  -- NonresidentAlien
-  -- Citizenship
-  -- UnemploymentCompensationAgreement
+declaration enumeration StatusFactKind: # Kinds of external status facts.
+  -- Enrollment # Enrollment event.
+  -- Termination # Termination event.
+  -- Incarceration # Incarceration event.
+  -- ItemizeDeductions # Explicit election to itemize deductions, when recorded.
+  -- Blindness # Blindness status.
+  -- Disability # Disability status.
+  -- AttendingClasses # Class-attendance status.
+  -- MedicalPatient # Medical-patient status.
+  -- NonresidentAlien # Recorded nonresident-alien status.
+  -- Citizenship # Citizenship fact.
+  -- UnemploymentCompensationAgreement # Unemployment-compensation agreement fact.
 
-declaration structure Event:
-  data identifier content Entity
-  data kind content EventKind
-  data agents content list of Entity
-  data patients content list of Entity
-  data starts content list of date
-  data ends content list of date
-  data amounts content list of money
-  data purposes content list of FactValue
-  data locations content list of FactValue
-  data means content list of FactValue
-  data reasons content list of FactValue
-  data beneficiaries content list of Entity
-  data countries content list of FactValue
-  data types content list of FactValue
-  data destinations content list of FactValue
+declaration structure Event: # Internal common view of an event or classified entity and its associated facts.
+  data identifier content Entity # Entity identifying this event or classified organization, institution, or plan.
+  data kind content EventKind # Fact classification selected from EventKind.
+  data agents content list of Entity # People or organizations acting in the event or holding the status, such as workers, joint filers, or residents; separate residents may have separate events at the same home.
+  data patients content list of Entity # People or entities receiving or affected by the action, such as employers or payment recipients; for Residence, these are home/place entities, not residence-event identifiers.
+  data starts content list of date # Recorded start dates; an empty list means no recorded start.
+  data ends content list of date # Recorded end dates; an empty list means no recorded end.
+  data amounts content list of money # Monetary amounts before weighting by multiplicity.
+  data purposes content list of FactValue # Work performed, benefits promised by a plan, or events that a payment compensates for, according to kind.
+  data locations content list of FactValue # Places or institutions where the activity occurs.
+  data means content list of FactValue # How payment is made: cash or a reference to the benefit plan providing it. Absent when Known contains OtherKnownValue or Named contains an Entity with id 0.
+  data reasons content list of FactValue # Causes of the event, such as disability or death leading to termination.
+  data beneficiaries content list of Entity # People receiving benefits from the event or plan.
+  data countries content list of FactValue # Countries associated with the event or geographical entity.
+  data types content list of FactValue # Classifications of the activity or entity, such as agricultural labor or a business category.
+  data destinations content list of FactValue # Places to which a person migrates.
   ## Number of equivalent facts or represented workers in this row.
-  data multiplicity content integer
+  data multiplicity content integer # Number of instances represented by this fact.
 
 ## External facts are separated by legal-domain shape. `Event` remains an internal common view used by provisions that quantify across fact families.
-declaration structure FinancialFact:
-  data identifier content Entity
-  data kind content FinancialFactKind
-  data agent content Entity
-  data patient content Entity
-  data start content date
-  data end content date
-  data start_present content boolean
-  data end_present content boolean
-  data amount content money
-  data purposes content list of FactValue
-  data means content FactValue
-  data beneficiary content Entity
-  data multiplicity content integer
+declaration structure FinancialFact: # External income, payment, or deduction fact.
+  data identifier content Entity # Entity identifying this event or classified organization, institution, or plan.
+  data kind content FinancialFactKind # Fact classification selected from FinancialFactKind.
+  data agent content Entity # Income recipient, payer, or person claiming a deduction, according to kind; id 0 means absent.
+  data patient content Entity # Payment recipient or other entity affected by the financial fact; id 0 means absent.
+  data start content date # Start date; used only when start_present is true.
+  data end content date # End date; used only when end_present is true.
+  data start_present content boolean # True when a start date is recorded; false makes start irrelevant.
+  data end_present content boolean # True when an end date is recorded; false makes end irrelevant.
+  data amount content money # Recorded monetary amount before applying multiplicity.
+  data purposes content list of FactValue # What a payment is for; empty when no purpose is recorded.
+  data means content FactValue # How payment is made: cash or a reference to the benefit plan providing it. Absent when Known contains OtherKnownValue or Named contains an Entity with id 0.
+  data beneficiary content Entity # Person receiving the benefit of a payment or plan; id 0 means absent.
+  data multiplicity content integer # Number of instances represented by this fact.
 
-declaration structure RelationshipFact:
-  data identifier content Entity
-  data kind content RelationshipFactKind
-  data subjects content list of Entity
-  data relatives content list of Entity
-  data start content date
-  data end content date
-  data start_present content boolean
-  data end_present content boolean
-  data multiplicity content integer
+declaration structure RelationshipFact: # External family, life-event, residence, or joint-return fact.
+  data identifier content Entity # Entity identifying this event or classified organization, institution, or plan.
+  data kind content RelationshipFactKind # Fact classification selected from RelationshipFactKind.
+  data subjects content list of Entity # People participating in the event; empty when none are recorded.
+  data relatives content list of Entity # Related people or places; empty when none are recorded.
+  data start content date # Start date; used only when start_present is true.
+  data end content date # End date; used only when end_present is true.
+  data start_present content boolean # True when a start date is recorded; false makes start irrelevant.
+  data end_present content boolean # True when an end date is recorded; false makes end irrelevant.
+  data multiplicity content integer # Number of instances represented by this fact.
 
-declaration structure EmploymentFact:
-  data identifier content Entity
-  data kind content EmploymentFactKind
-  data worker content Entity
-  data employer content Entity
-  data start content date
-  data end content date
-  data start_present content boolean
-  data end_present content boolean
-  data purposes content list of FactValue
-  data locations content list of FactValue
-  data reason content FactValue
-  data beneficiary content Entity
-  data multiplicity content integer
+declaration structure EmploymentFact: # External employment, retirement, business, plan, or institution fact.
+  data identifier content Entity # Entity identifying this event or classified organization, institution, or plan.
+  data kind content EmploymentFactKind # Fact classification selected from EmploymentFactKind.
+  data worker content Entity # Employee performing service, or the actor associated with retirement or a plan (for example, the employer establishing it); id 0 means absent.
+  data employer content Entity # Employer receiving the service; for other kinds, the entity affected by the fact; id 0 means absent.
+  data start content date # Start date; used only when start_present is true.
+  data end content date # End date; used only when end_present is true.
+  data start_present content boolean # True when a start date is recorded; false makes start irrelevant.
+  data end_present content boolean # True when an end date is recorded; false makes end irrelevant.
+  data purposes content list of FactValue # Work performed or benefits provided by a plan; empty when none are recorded.
+  data locations content list of FactValue # Places where the activity occurs; empty when none are recorded.
+  data reason content FactValue # Cause of retirement or termination, such as disability or a reference to a death event. Absent when Known contains OtherKnownValue or Named contains an Entity with id 0.
+  data beneficiary content Entity # Person receiving the benefit of a payment or plan; id 0 means absent.
+  data multiplicity content integer # Number of instances represented by this fact.
 
-declaration structure StatusFact:
-  data identifier content Entity
-  data kind content StatusFactKind
-  data subject content Entity
-  data object content Entity
-  data start content date
-  data end content date
-  data start_present content boolean
-  data end_present content boolean
-  data location content FactValue
-  data reason content FactValue
-  data multiplicity content integer
+declaration structure StatusFact: # External personal-status, enrollment, or agreement fact.
+  data identifier content Entity # Entity identifying this event or classified organization, institution, or plan.
+  data kind content StatusFactKind # Fact classification selected from StatusFactKind.
+  data subject content Entity # Person or organization holding the status or initiating the event; id 0 means absent.
+  data object content Entity # Entity affected by the event, such as the employment being terminated or the institution attended; id 0 means absent.
+  data start content date # Start date; used only when start_present is true.
+  data end content date # End date; used only when end_present is true.
+  data start_present content boolean # True when a start date is recorded; false makes start irrelevant.
+  data end_present content boolean # True when an end date is recorded; false makes end irrelevant.
+  data location content FactValue # Place or institution associated with the status, such as a school or hospital. Absent when Known contains OtherKnownValue or Named contains an Entity with id 0.
+  data reason content FactValue # Cause of retirement or termination, such as disability or a reference to a death event. Absent when Known contains OtherKnownValue or Named contains an Entity with id 0.
+  data multiplicity content integer # Number of instances represented by this fact.
 
 declaration structure World: # List-based factual input; empty lists represent absent fact families. No fixed slot count or padding is required.
   data dependency_candidates content list of Entity # Dependency candidate entities; [] when none are recorded.
@@ -225,20 +225,20 @@ declaration structure World: # List-based factual input; empty lists represent a
   data employment_facts content list of EmploymentFact # Service, plan, retirement, and institution facts; [] when none are recorded.
   data status_facts content list of StatusFact # Personal status, enrollment, and agreement facts; [] when none are recorded.
 
-declaration structure TaxPeriod:
-  data tax_year content integer
-  data first_day content date
-  data last_day content date
+declaration structure TaxPeriod: # Tax year and its calendar boundaries.
+  data tax_year content integer # Calendar year used by the tax provisions.
+  data first_day content date # First day of the tax period.
+  data last_day content date # Last day of the tax period.
 
-declaration structure Relationship:
-  data subject content Entity
-  data relative content Entity
-  data starts content list of date
-  data ends content list of date
+declaration structure Relationship: # Directed family relationship extracted from event agents and patients.
+  data subject content Entity # Agent of the family event, whose relationship to relative is described.
+  data relative content Entity # Patient of the family event, related to subject.
+  data starts content list of date # Recorded start dates of the family relationship.
+  data ends content list of date # Recorded end dates of the family relationship.
 
-declaration structure MaritalResult:
-  data married content boolean
-  data spouses content list of Entity
+declaration structure MaritalResult: # Marital-status result and the spouses identified by the evaluator.
+  data married content boolean # Whether the marital-status evaluator regards the taxpayer as married.
+  data spouses content list of Entity # Spouse entities identified by the marital-status evaluator.
 
 declaration same_entity content boolean
   depends on left content Entity,
@@ -278,12 +278,12 @@ declaration status_events_of_kind content list of Event
   depends on world content World,
              kind content EventKind
 
-declaration gross_income_individual content money
+declaration gross_income_individual content money # One person only: sums that person's Income amounts and received Payment amounts, weighted by multiplicity; does not add a spouse's income for a joint return.
   depends on world content World,
              person content Entity,
              period content TaxPeriod
 
-declaration has_full_year_joint_return content boolean
+declaration has_full_year_joint_return content boolean # Tests the two filers and exact full-year return boundaries; does not combine their income or compute a filing-status conclusion.
   depends on world content World,
              taxpayer content Entity,
              spouse content Entity,
@@ -338,7 +338,7 @@ declaration employment_and_institution_events content list of Event
 declaration personal_status_events content list of Event
   depends on world content World
 
-declaration weighted_amounts content list of money
+declaration weighted_amounts content list of money # Multiplies each recorded amount by event multiplicity.
   depends on event content Event
 
 ## Public inputs are lists; use the normalized views below for aliases. Older numbered-slot fixtures are converted by the Python adapter before evaluation.
@@ -370,7 +370,6 @@ declaration has_itemization_evidence content boolean
 
 declaration all_input_events content list of Event
   depends on world content World
-
 ```
 
 ```catala
