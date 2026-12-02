@@ -1,7 +1,7 @@
 # SARA evaluator API
 
 This file is the evaluator-facing contract. The required scope and output below
-are fixed. The factual input contract is also fixed for the Prolog-derived
+are fixed. The factual input contract is also fixed for the SARA
 Catala tests; add internal variables and section subscopes without renaming or
 removing these declarations.
 

@@ -36,8 +36,8 @@ consistency checks. Repeated interchangeable employment facts may still use
 scalar multiplicity, preserving the per-employee wage cap.
 
 `prolog_to_catala/sara_fresh.adapter` accepts this native shape and migrates
-historical numbered-slot JSON. It checks aliases and removes inactive padding
-without truncating active facts. `legacy_inputs.json` remains the versioned
+historical numbered-slot JSON. It checks aliases and preserves every active
+fact. Empty lists represent absent fact families. `legacy_inputs.json` remains the versioned
 historical fixture for the 97 protected cases; the exporter converts it into
 list-based Catala tests while checking original Prolog source hashes, subjects,
 years, and expected totals. Adding a new Prolog case still requires deriving

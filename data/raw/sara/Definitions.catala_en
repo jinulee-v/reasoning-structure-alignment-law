@@ -1,73 +1,22 @@
 # Shared SARA definitions
 
-Use this unannotated module only for facts, types, and provision-neutral helper
-computations shared by multiple statutory sections. Do not place a statutory
-rule, required evaluator output, or cross-section API orchestration here.
+Use this unannotated module only for facts, types, and provision-neutral helper computations shared by multiple statutory sections. Do not place a statutory rule, required evaluator output, or cross-section API orchestration here.
 
-SARA factual-input and ground-truth conventions:
+Some factual-input conventions:
 
-- A residence fact links a resident in `subject_1` (an internal event agent) to
-  a home/place entity in `relative_1` (an internal event patient). Its
-  `identifier` identifies the residence event, not the home. Two people can
-  have separate residence events whose patients identify the same home;
-  co-residence does not require both people to be agents of one event.
-  A household-maintenance payment can reference that home/place entity in
-  `purpose_1` or `purpose_2`, rather than referencing a residence event.
-- `gross_income_individual` returns only the named person's income and
-  received payments. It does not combine joint filers' incomes. A joint-return
-  event identifies its filers through its subjects/agents;
-  `has_full_year_joint_return` checks that relationship and its year boundaries,
-  without aggregating any money. The SARA ground-truth computation combines
-  the two spouses' individual incomes when they have an applicable full-year
-  joint return; using the individual helper alone does not reproduce that
-  combined tax base.
-- An omitted service location is represented by absent location slots and an
-  empty internal `locations` list. The original SARA benchmark treats a service
-  with no location fact as performed in the United States (see
-  `data/prolog/sara/statutes/section3306.pl`, `s3306_c_A`). This is a benchmark
-  convention for absent factual input, not a claim that the statute supplies a
-  general location default. The fixed input helpers preserve the absence;
-  they do not insert `UnitedStates`. Explicitly supplied locations remain
-  supplied locations and must not be treated as absent merely because they
-  are represented by a named place instead of the `UnitedStates` literal.
+- A residence fact links a resident in `subject_1` (agent) to a home/place entity in `relative_1` (patient). Its `identifier` identifies the residence event, not the home. Two people can have separate residence events whose patients identify the same home; co-residence does not require both people to be agents of one event. A household-maintenance payment can reference that home/place entity in `purpose_1` or `purpose_2`, rather than referencing a residence event.
+- `gross_income_individual` returns only the named person's income and received payments. It does not combine joint filers' incomes. A joint-return event identifies its filers through its subjects/agents; `has_full_year_joint_return` checks that relationship and its year boundaries, without aggregating any money. The SARA ground-truth computation combines the two spouses' individual incomes when they have an applicable full-year joint return; using the individual helper alone does not reproduce that combined tax base.
+- An omitted service location is represented by absent location slots and an empty internal `locations` list. A service with no location fact should be treated as being performed in the United States.
+- Missing payment means remains absent in the internal event view. For the agricultural cash-remuneration threshold specifically, do not require a `Cash` value for that threshold when means is absent, and do not generalize this convention to every statutory test involving a payment medium.
+- multiplicity is the number of instances represented by a fact. weighted_amounts multiplies each recorded amount by that number. For example, six workers paid $5,012 each can appear as amount $5,012 with multiplicity 6.
 
+Reconciling overlapping facts:
 
-- Missing payment means remains absent in the internal event view. For the
-  agricultural cash-remuneration threshold specifically, the original SARA
-  ground truth accepts either no recorded means or an explicitly cash payment
-  (`section3306.pl`, `s3306_c_1_A_i`). Do not require a `Cash` value for that
-  threshold when means is absent, and do not generalize this convention to
-  every statutory test involving a payment medium.
-- `multiplicity` can encode repeated grounded solutions or a group of distinct,
-  interchangeable workers compressed into one representative service/payment
-  pair. For a compressed worker group, the monetary amount is per represented
-  worker and multiplicity is the number of represented workers. For example,
-  six workers paid $5,012 each can appear as amount $5,012 with multiplicity 6.
-  A per-worker wage cap applies before scaling by group size:
-  `min(5012, 7000) * 6`, not `min(5012 * 6, 7000)`. Matching service and payment
-  rows can both carry that same group multiplicity; multiplying those counts
-  together would count the group twice. `weighted_amounts` scales raw amounts
-  only; it does not apply per-worker caps or compute headcounts.
-- An `ItemizeDeductions` event can record an explicit election, but the protected
-  SARA inputs do not always include such an event when the case narrative
-  elects itemization. The original ground truth selects the itemized path when
-  `s63_d` finds at least one dated deduction fact for the taxpayer in the tax
-  year; the standard-deduction path requires that no such facts exist
-  (`section63.pl`, `s63_b` and `s63_d`). A separate election event, or a strictly
-  positive deduction total, is not required by that benchmark selection test.
-  The fixed input helpers do not synthesize an election event.
-
-Canonical input views: `parent_links` orients parent-child aliases;
-`sibling_links` merges symmetric aliases; `date_of_birth` prefers an explicit
-Birth fact and accepts relationship dates only when its fallback flag is true.
-Birth dates and relationship-effective dates can legitimately differ (adoption).
-Repeated event identities are deduplicated in event views, while gross income
-counts consistent Income/Payment aliases once per transaction identity. Equal
-amounts on different transaction identities remain distinct. Callers must use
-input consistency validation before evaluation: gold `Api.TotalTaxFromWorld`
-validates through `ValidatedWorld`; the raw API carries equivalent assertions.
-The public World uses five lists. Legacy numbered slots are accepted only by
-the Python migration adapter, which removes unused entries before conversion.
+- Treat a parent–child relationship as one relationship whether the fact names the parent or the child first.
+- Count a sibling relationship once even if the two people appear in reverse order.
+- When determining `date_of_birth`, explicit Birth fact should be prioritized and should fall back to relationship dates only when its fallback flag is true. Birth dates and relationship-effective dates can legitimately differ (adoption).
+- An income record and a payment record for the same transaction also count once if their details agree. Keep transactions with different identities separate, even when their amounts are equal.
+- Check for conflicting facts before calculating tax.
 
 > Module Definitions
 
@@ -218,8 +167,7 @@ declaration structure Event: # Internal common view of a Prolog event or classif
   ## Number of represented grounded solutions or interchangeable workers; compressed worker groups require per-worker caps before scaling and must not be counted twice through matching service/payment rows.
   data multiplicity content integer # Number of represented grounded solutions or interchangeable workers; compressed worker groups require per-worker caps before scaling and must not be counted twice through matching service/payment rows.
 
-## External facts are separated by legal-domain shape. `Event` remains an
-## internal common view used by provisions that quantify across fact families.
+## External facts are separated by legal-domain shape. `Event` remains an internal common view used by provisions that quantify across fact families.
 declaration structure FinancialFact: # External income, payment, or deduction fact.
   data identifier content Entity # Entity identifying this event or classified organization, institution, or plan.
   data kind content FinancialFactKind # Fact classification selected from FinancialFactKind.
@@ -406,8 +354,7 @@ declaration personal_status_events content list of Event
 declaration weighted_amounts content list of money # Scales each raw amount by event multiplicity; does not apply per-worker caps or combine separate service/payment group counts.
   depends on event content Event
 
-## Public inputs are lists; use the normalized views below for aliases. Legacy
-## numbered-slot fixtures are converted by the Python adapter before evaluation.
+## Public inputs are lists; use the normalized views below for aliases. Legacy numbered-slot fixtures are converted by the Python adapter before evaluation.
 declaration unique_events content list of Event
   depends on rows content list of Event
 

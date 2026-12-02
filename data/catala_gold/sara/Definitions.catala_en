@@ -13,19 +13,19 @@ counts consistent Income/Payment aliases once per transaction identity. Equal
 amounts on different transaction identities remain distinct. Callers must use
 input consistency validation before evaluation: gold `Api.TotalTaxFromWorld`
 validates through `ValidatedWorld`; the raw API carries equivalent assertions.
-The public World uses five lists. Legacy numbered slots are accepted only by
-the Python migration adapter, which removes unused entries before conversion.
+The public World uses five lists. The Python input adapter also accepts
+older numbered world slots and converts them before evaluation.
 
 > Module Definitions
 
 ```catala-metadata
-declaration enumeration TermKind:
-  -- Atom
-  -- String
+declaration enumeration EntityKind:
+  -- Symbol
+  -- Text
 
 declaration structure Entity:
   data id content integer
-  data kind content TermKind
+  data kind content EntityKind
 
 declaration enumeration KnownValue:
   -- AgriculturalLabor
@@ -95,13 +95,11 @@ declaration enumeration EventKind:
   -- UnemploymentCompensationAgreement
 
 declaration enumeration FinancialFactKind:
-  -- NoFinancialFact
   -- Income
   -- Payment
   -- Deduction
 
 declaration enumeration RelationshipFactKind:
-  -- NoRelationshipFact
   -- Marriage
   -- Birth
   -- Death
@@ -118,7 +116,6 @@ declaration enumeration RelationshipFactKind:
   -- Sibling
 
 declaration enumeration EmploymentFactKind:
-  -- NoEmploymentFact
   -- Service
   -- Retirement
   -- Business
@@ -133,7 +130,6 @@ declaration enumeration EmploymentFactKind:
   -- AmericanEmployer
 
 declaration enumeration StatusFactKind:
-  -- NoStatusFact
   -- Enrollment
   -- Termination
   -- Incarceration
@@ -162,7 +158,7 @@ declaration structure Event:
   data countries content list of FactValue
   data types content list of FactValue
   data destinations content list of FactValue
-  ## Number of identical grounded Prolog solutions represented by this row.
+  ## Number of equivalent facts or represented workers in this row.
   data multiplicity content integer
 
 ## External facts are separated by legal-domain shape. `Event` remains an
@@ -177,8 +173,7 @@ declaration structure FinancialFact:
   data start_present content boolean
   data end_present content boolean
   data amount content money
-  data purpose_1 content FactValue
-  data purpose_2 content FactValue
+  data purposes content list of FactValue
   data means content FactValue
   data beneficiary content Entity
   data multiplicity content integer
@@ -186,12 +181,8 @@ declaration structure FinancialFact:
 declaration structure RelationshipFact:
   data identifier content Entity
   data kind content RelationshipFactKind
-  data subject_1 content Entity
-  data subject_2 content Entity
-  data subject_3 content Entity
-  data subject_4 content Entity
-  data relative_1 content Entity
-  data relative_2 content Entity
+  data subjects content list of Entity
+  data relatives content list of Entity
   data start content date
   data end content date
   data start_present content boolean
@@ -207,12 +198,8 @@ declaration structure EmploymentFact:
   data end content date
   data start_present content boolean
   data end_present content boolean
-  data purpose_1 content FactValue
-  data purpose_2 content FactValue
-  data location_1 content FactValue
-  data location_2 content FactValue
-  data location_3 content FactValue
-  data location_4 content FactValue
+  data purposes content list of FactValue
+  data locations content list of FactValue
   data reason content FactValue
   data beneficiary content Entity
   data multiplicity content integer
@@ -393,7 +380,6 @@ declaration scope ValidatedWorld:
 declaration financial_event_kind content EventKind
   depends on kind content FinancialFactKind
   equals match kind with pattern
-    -- FinancialFactKind.NoFinancialFact: EventKind.Income
     -- FinancialFactKind.Income: EventKind.Income
     -- FinancialFactKind.Payment: EventKind.Payment
     -- FinancialFactKind.Deduction: EventKind.Deduction
@@ -401,7 +387,6 @@ declaration financial_event_kind content EventKind
 declaration relationship_event_kind content EventKind
   depends on kind content RelationshipFactKind
   equals match kind with pattern
-    -- RelationshipFactKind.NoRelationshipFact: EventKind.Marriage
     -- RelationshipFactKind.Marriage: EventKind.Marriage
     -- RelationshipFactKind.Birth: EventKind.Birth
     -- RelationshipFactKind.Death: EventKind.Death
@@ -420,7 +405,6 @@ declaration relationship_event_kind content EventKind
 declaration employment_event_kind content EventKind
   depends on kind content EmploymentFactKind
   equals match kind with pattern
-    -- EmploymentFactKind.NoEmploymentFact: EventKind.Service
     -- EmploymentFactKind.Service: EventKind.Service
     -- EmploymentFactKind.Retirement: EventKind.Retirement
     -- EmploymentFactKind.Business: EventKind.Business
@@ -437,7 +421,6 @@ declaration employment_event_kind content EventKind
 declaration status_event_kind content EventKind
   depends on kind content StatusFactKind
   equals match kind with pattern
-    -- StatusFactKind.NoStatusFact: EventKind.Enrollment
     -- StatusFactKind.Enrollment: EventKind.Enrollment
     -- StatusFactKind.Termination: EventKind.Termination
     -- StatusFactKind.Incarceration: EventKind.Incarceration
@@ -461,8 +444,7 @@ declaration usable_values content list of FactValue
 declaration financial_fact_values content list of Event
   depends on value content FinancialFact
   equals
-    if value.kind = FinancialFactKind.NoFinancialFact then [] else
-        [Event {
+    [Event {
           -- identifier: value.identifier
           -- kind: financial_event_kind of value.kind
           -- agents: list of person among [value.agent]
@@ -472,7 +454,7 @@ declaration financial_fact_values content list of Event
           -- starts: if value.start_present then [value.start] else []
           -- ends: if value.end_present then [value.end] else []
           -- amounts: [value.amount]
-          -- purposes: usable_values of [value.purpose_1; value.purpose_2]
+          -- purposes: usable_values of value.purposes
           -- locations: []
           -- means: usable_values of [value.means]
           -- reasons: []
@@ -484,16 +466,14 @@ declaration financial_fact_values content list of Event
 declaration relationship_fact_values content list of Event
   depends on value content RelationshipFact
   equals
-    if value.kind = RelationshipFactKind.NoRelationshipFact then [] else
-        [Event {
+    [Event {
           -- identifier: value.identifier
           -- kind: relationship_event_kind of value.kind
           -- agents: list of person among
-                       [value.subject_1; value.subject_2;
-                        value.subject_3; value.subject_4]
+                       value.subjects
                      such that person.id != 0
           -- patients: list of person among
-                         [value.relative_1; value.relative_2]
+                         value.relatives
                        such that person.id != 0
           -- starts: if value.start_present then [value.start] else []
           -- ends: if value.end_present then [value.end] else []
@@ -504,8 +484,7 @@ declaration relationship_fact_values content list of Event
 declaration employment_fact_values content list of Event
   depends on value content EmploymentFact
   equals
-    if value.kind = EmploymentFactKind.NoEmploymentFact then [] else
-        [Event {
+    [Event {
           -- identifier: value.identifier
           -- kind: employment_event_kind of value.kind
           -- agents: list of person among [value.worker]
@@ -515,10 +494,9 @@ declaration employment_fact_values content list of Event
           -- starts: if value.start_present then [value.start] else []
           -- ends: if value.end_present then [value.end] else []
           -- amounts: []
-          -- purposes: usable_values of [value.purpose_1; value.purpose_2]
+          -- purposes: usable_values of value.purposes
           -- locations: usable_values of
-                          [value.location_1; value.location_2;
-                           value.location_3; value.location_4]
+                          value.locations
           -- means: [] -- reasons: usable_values of [value.reason]
           -- beneficiaries: list of person among [value.beneficiary]
                             such that person.id != 0
@@ -528,8 +506,7 @@ declaration employment_fact_values content list of Event
 declaration status_fact_values content list of Event
   depends on value content StatusFact
   equals
-    if value.kind = StatusFactKind.NoStatusFact then [] else
-        [Event {
+    [Event {
           -- identifier: value.identifier
           -- kind: status_event_kind of value.kind
           -- agents: list of person among [value.subject]
